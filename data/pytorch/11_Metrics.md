@@ -1,4 +1,4 @@
-# PyTorch RAG Dataset - 10: Metrics et Evaluation
+# PyTorch RAG Dataset - 11: Metrics et Evaluation
 
 ## Concept Fondamental: Pourquoi les Metrics?
 
