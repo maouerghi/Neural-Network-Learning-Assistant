@@ -1,5 +1,3 @@
-# TensorFlow RAG Dataset - 11: Métriques et Evaluation
-
 ## Métriques Fondamentales
 
 ### Classification (Binary et Multiclass)
@@ -12,8 +10,8 @@ import numpy as np
 
 # Données exemple
 y_true = np.array([0, 1, 1, 0, 1, 0])
-y_pred = np.array([0, 1, 0, 0, 1, 1])  # Classes prédites
-y_pred_proba = np.array([0.1, 0.9, 0.4, 0.2, 0.8, 0.6])  # Probabilités
+y_pred = np.array([0, 1, 0, 0, 1, 1]) # Classes prédites
+y_pred_proba = np.array([0.1, 0.9, 0.4, 0.2, 0.8, 0.6]) # Probabilités
 
 # Accuracy: % de prédictions correctes
 accuracy = accuracy_score(y_true, y_pred)
@@ -59,7 +57,7 @@ y_pred = np.array([0, 1, 0, 0, 1, 1, 1, 0])
 cm = confusion_matrix(y_true, y_pred)
 print(cm)
 # [[TN FP]
-#  [FN TP]]
+# [FN TP]]
 
 # Visualiser
 plt.figure(figsize=(8, 6))
@@ -110,8 +108,8 @@ model.compile(metrics=['accuracy'])
 
 # Precision et Recall
 model.compile(metrics=[
-    keras.metrics.Precision(),
-    keras.metrics.Recall()
+ keras.metrics.Precision(),
+ keras.metrics.Recall()
 ])
 
 # AUC
@@ -122,20 +120,20 @@ model.compile(metrics=[keras.metrics.TopKCategoricalAccuracy(k=3)])
 
 # Mean Squared Error / Mean Absolute Error
 model.compile(metrics=[
-    keras.metrics.MeanSquaredError(),
-    keras.metrics.MeanAbsoluteError()
+ keras.metrics.MeanSquaredError(),
+ keras.metrics.MeanAbsoluteError()
 ])
 
 # Multiple metrics
 model.compile(
-    optimizer='adam',
-    loss='sparse_categorical_crossentropy',
-    metrics=[
-        'accuracy',
-        keras.metrics.Precision(),
-        keras.metrics.Recall(),
-        keras.metrics.AUC()
-    ]
+ optimizer='adam',
+ loss='sparse_categorical_crossentropy',
+ metrics=[
+ 'accuracy',
+ keras.metrics.Precision(),
+ keras.metrics.Recall(),
+ keras.metrics.AUC()
+ ]
 )
 ```
 
@@ -143,30 +141,30 @@ model.compile(
 
 ```python
 class F1Score(keras.metrics.Metric):
-    """Custom F1 Score metric"""
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.precision = keras.metrics.Precision()
-        self.recall = keras.metrics.Recall()
-    
-    def update_state(self, y_true, y_pred, sample_weight=None):
-        self.precision.update_state(y_true, y_pred, sample_weight)
-        self.recall.update_state(y_true, y_pred, sample_weight)
-    
-    def result(self):
-        p = self.precision.result()
-        r = self.recall.result()
-        return 2 * (p * r) / (p + r + 1e-8)
-    
-    def reset_states(self):
-        self.precision.reset_states()
-        self.recall.reset_states()
+ """Custom F1 Score metric"""
+ def __init__(self, **kwargs):
+ super().__init__(**kwargs)
+ self.precision = keras.metrics.Precision()
+ self.recall = keras.metrics.Recall()
+ 
+ def update_state(self, y_true, y_pred, sample_weight=None):
+ self.precision.update_state(y_true, y_pred, sample_weight)
+ self.recall.update_state(y_true, y_pred, sample_weight)
+ 
+ def result(self):
+ p = self.precision.result()
+ r = self.recall.result()
+ return 2 * (p * r) / (p + r + 1e-8)
+ 
+ def reset_states(self):
+ self.precision.reset_states()
+ self.recall.reset_states()
 
 # Utilisation
 model.compile(
-    optimizer='adam',
-    loss='binary_crossentropy',
-    metrics=[F1Score()]
+ optimizer='adam',
+ loss='binary_crossentropy',
+ metrics=[F1Score()]
 )
 ```
 
@@ -189,7 +187,7 @@ results = model.evaluate(test_dataset)
 
 ```python
 # Probabilités
-y_pred_proba = model.predict(X_test)  # (N, num_classes)
+y_pred_proba = model.predict(X_test) # (N, num_classes)
 
 # Classes
 y_pred = np.argmax(y_pred_proba, axis=1)
@@ -211,33 +209,33 @@ print(f"F1 Score: {f1:.4f}")
 ```python
 # EarlyStopping basé sur métrique
 early_stopping = keras.callbacks.EarlyStopping(
-    monitor='val_accuracy',      # Monitorer accuracy
-    patience=5,                   # Attendre 5 epochs
-    restore_best_weights=True,
-    mode='max'                    # Maximiser (pas minimiser)
+ monitor='val_accuracy', # Monitorer accuracy
+ patience=5, # Attendre 5 epochs
+ restore_best_weights=True,
+ mode='max' # Maximiser (pas minimiser)
 )
 
 # ReduceLROnPlateau
 reduce_lr = keras.callbacks.ReduceLROnPlateau(
-    monitor='val_loss',
-    factor=0.5,
-    patience=3,
-    min_lr=1e-7
+ monitor='val_loss',
+ factor=0.5,
+ patience=3,
+ min_lr=1e-7
 )
 
 # ModelCheckpoint avec métrique custom
 checkpoint = keras.callbacks.ModelCheckpoint(
-    'best_model.keras',
-    monitor='val_f1_score',       # Métrique custom
-    save_best_only=True,
-    mode='max'
+ 'best_model.keras',
+ monitor='val_f1_score', # Métrique custom
+ save_best_only=True,
+ mode='max'
 )
 
 model.fit(
-    train_dataset,
-    validation_data=val_dataset,
-    epochs=100,
-    callbacks=[early_stopping, reduce_lr, checkpoint]
+ train_dataset,
+ validation_data=val_dataset,
+ epochs=100,
+ callbacks=[early_stopping, reduce_lr, checkpoint]
 )
 ```
 
@@ -245,26 +243,26 @@ model.fit(
 
 ```python
 class MetricsCallback(keras.callbacks.Callback):
-    def on_epoch_end(self, epoch, logs=None):
-        # Prédire sur validation set
-        y_pred = self.model.predict(X_val, verbose=0)
-        y_pred_classes = np.argmax(y_pred, axis=1)
-        
-        # Calculer métriques
-        from sklearn.metrics import f1_score, precision_score, recall_score
-        
-        f1 = f1_score(y_val, y_pred_classes, average='weighted')
-        precision = precision_score(y_val, y_pred_classes, average='weighted')
-        recall = recall_score(y_val, y_pred_classes, average='weighted')
-        
-        # Log
-        print(f"\nEpoch {epoch+1} - F1: {f1:.4f}, Precision: {precision:.4f}, Recall: {recall:.4f}")
+ def on_epoch_end(self, epoch, logs=None):
+ # Prédire sur validation set
+ y_pred = self.model.predict(X_val, verbose=0)
+ y_pred_classes = np.argmax(y_pred, axis=1)
+ 
+ # Calculer métriques
+ from sklearn.metrics import f1_score, precision_score, recall_score
+ 
+ f1 = f1_score(y_val, y_pred_classes, average='weighted')
+ precision = precision_score(y_val, y_pred_classes, average='weighted')
+ recall = recall_score(y_val, y_pred_classes, average='weighted')
+ 
+ # Log
+ print(f"\nEpoch {epoch+1} - F1: {f1:.4f}, Precision: {precision:.4f}, Recall: {recall:.4f}")
 
 model.fit(
-    train_dataset,
-    validation_data=val_dataset,
-    epochs=100,
-    callbacks=[MetricsCallback()]
+ train_dataset,
+ validation_data=val_dataset,
+ epochs=100,
+ callbacks=[MetricsCallback()]
 )
 ```
 
@@ -274,24 +272,24 @@ model.fit(
 
 ```python
 # 3 classes, 1 label par exemple
-y_train = np.array([0, 1, 2, 1, 0])  # Classes mutuellement exclusives
+y_train = np.array([0, 1, 2, 1, 0]) # Classes mutuellement exclusives
 
 model = keras.Sequential([
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dense(3, activation='softmax')  # Softmax
+ keras.layers.Dense(64, activation='relu'),
+ keras.layers.Dense(3, activation='softmax') # Softmax
 ])
 
 model.compile(
-    optimizer='adam',
-    loss='sparse_categorical_crossentropy',  # ou 'categorical_crossentropy' avec one-hot
-    metrics=['accuracy']
+ optimizer='adam',
+ loss='sparse_categorical_crossentropy', # ou 'categorical_crossentropy' avec one-hot
+ metrics=['accuracy']
 )
 
 # Ou si labels sont one-hot encoded
 y_train_onehot = keras.utils.to_categorical(y_train, num_classes=3)
 model.compile(
-    loss='categorical_crossentropy',
-    metrics=['accuracy']
+ loss='categorical_crossentropy',
+ metrics=['accuracy']
 )
 ```
 
@@ -300,24 +298,24 @@ model.compile(
 ```python
 # 3 labels indépendants, chaque exemple peut avoir plusieurs labels
 y_train = np.array([
-    [1, 0, 1],  # Exemples 0 a labels 0 et 2
-    [0, 1, 0],  # Exemple 1 a label 1
-    [1, 1, 0],  # Exemple 2 a labels 0 et 1
+ [1, 0, 1], # Exemples 0 a labels 0 et 2
+ [0, 1, 0], # Exemple 1 a label 1
+ [1, 1, 0], # Exemple 2 a labels 0 et 1
 ])
 
 model = keras.Sequential([
-    keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dense(3, activation='sigmoid')  # Sigmoid (pas softmax)
+ keras.layers.Dense(64, activation='relu'),
+ keras.layers.Dense(3, activation='sigmoid') # Sigmoid (pas softmax)
 ])
 
 model.compile(
-    optimizer='adam',
-    loss='binary_crossentropy',  # Binary crossentropy pour chaque label
-    metrics=[
-        keras.metrics.BinaryAccuracy(),
-        keras.metrics.Precision(),
-        keras.metrics.Recall()
-    ]
+ optimizer='adam',
+ loss='binary_crossentropy', # Binary crossentropy pour chaque label
+ metrics=[
+ keras.metrics.BinaryAccuracy(),
+ keras.metrics.Precision(),
+ keras.metrics.Recall()
+ ]
 )
 ```
 
@@ -328,49 +326,49 @@ Quand classes ne sont pas équilibrées:
 ```python
 from sklearn.utils.class_weight import compute_class_weight
 
-y_train = np.array([0, 0, 0, 0, 1, 1])  # 80% class 0, 20% class 1
+y_train = np.array([0, 0, 0, 0, 1, 1]) # 80% class 0, 20% class 1
 
 # Calculer class weights
 class_weights = compute_class_weight(
-    'balanced',
-    classes=np.unique(y_train),
-    y=y_train
+ 'balanced',
+ classes=np.unique(y_train),
+ y=y_train
 )
 class_weight_dict = dict(enumerate(class_weights))
-print(class_weight_dict)  # {0: 0.625, 1: 2.5}
+print(class_weight_dict) # {0: 0.625, 1: 2.5}
 
 # Utiliser dans training
 model.compile(optimizer='adam', loss='sparse_categorical_crossentropy')
 model.fit(
-    X_train, y_train,
-    class_weight=class_weight_dict,  # Classes rares upsampled
-    epochs=10
+ X_train, y_train,
+ class_weight=class_weight_dict, # Classes rares upsampled
+ epochs=10
 )
 
 # Ou utiliser WeightedRandomSampler avec Dataset
 def get_weighted_dataset(X, y, batch_size=32):
-    class_weights = compute_class_weight(
-        'balanced',
-        classes=np.unique(y),
-        y=y
-    )
-    
-    weights = np.array([class_weights[int(label)] for label in y])
-    
-    dataset = tf.data.Dataset.from_tensor_slices((X, y, weights))
-    dataset = dataset.shuffle(len(X))
-    
-    def sample_fn(x, y, w):
-        return x, y
-    
-    dataset = dataset.sample_from_datasets(
-        [dataset.filter(lambda x, y, w: y == i) 
-         for i in np.unique(y)],
-        weights=[np.sum(weights[y == i]) for i in np.unique(y)]
-    )
-    
-    dataset = dataset.batch(batch_size)
-    return dataset
+ class_weights = compute_class_weight(
+ 'balanced',
+ classes=np.unique(y),
+ y=y
+ )
+ 
+ weights = np.array([class_weights[int(label)] for label in y])
+ 
+ dataset = tf.data.Dataset.from_tensor_slices((X, y, weights))
+ dataset = dataset.shuffle(len(X))
+ 
+ def sample_fn(x, y, w):
+ return x, y
+ 
+ dataset = dataset.sample_from_datasets(
+ [dataset.filter(lambda x, y, w: y == i) 
+ for i in np.unique(y)],
+ weights=[np.sum(weights[y == i]) for i in np.unique(y)]
+ )
+ 
+ dataset = dataset.batch(batch_size)
+ return dataset
 
 weighted_dataset = get_weighted_dataset(X_train, y_train)
 ```
@@ -382,9 +380,9 @@ weighted_dataset = get_weighted_dataset(X_train, y_train)
 ```python
 # Entraîner et sauvegarder history
 history = model.fit(
-    train_dataset,
-    validation_data=val_dataset,
-    epochs=100
+ train_dataset,
+ validation_data=val_dataset,
+ epochs=100
 )
 
 # Visualiser
@@ -417,7 +415,7 @@ val_loss = history.history['val_loss']
 
 # Overfitting check
 if val_loss[-1] > train_loss[-1] * 1.5:
-    print("Model is overfitting!")
+ print("Model is overfitting!")
 ```
 
 ### ROC-AUC Curve
@@ -426,7 +424,7 @@ if val_loss[-1] > train_loss[-1] * 1.5:
 from sklearn.metrics import roc_curve, auc, roc_auc_score
 import matplotlib.pyplot as plt
 
-y_pred_proba = model.predict(X_test)[:, 1]  # Proba classe 1
+y_pred_proba = model.predict(X_test)[:, 1] # Proba classe 1
 
 # Calculer courbe ROC
 fpr, tpr, _ = roc_curve(y_test, y_pred_proba)
@@ -478,9 +476,9 @@ model.compile(metrics=['accuracy'])
 
 # BON - Utiliser F1, Precision, Recall
 model.compile(metrics=[
-    keras.metrics.Precision(),
-    keras.metrics.Recall(),
-    keras.metrics.AUC()
+ keras.metrics.Precision(),
+ keras.metrics.Recall(),
+ keras.metrics.AUC()
 ])
 ```
 
@@ -489,7 +487,7 @@ model.compile(metrics=[
 ```python
 # MAUVAIS
 train_loss, train_accuracy = model.evaluate(X_train, y_train)
-print(f"Accuracy: {train_accuracy}")  # Trop optimiste
+print(f"Accuracy: {train_accuracy}") # Trop optimiste
 
 # BON - Évaluer sur test set séparé
 test_loss, test_accuracy = model.evaluate(X_test, y_test)
@@ -502,14 +500,14 @@ test_loss, test_accuracy = model.evaluate(X_test, y_test)
 from sklearn.preprocessing import StandardScaler
 
 scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X_train + X_test)  # Data leakage!
+X_scaled = scaler.fit_transform(X_train + X_test) # Data leakage!
 X_train_scaled = X_scaled[:len(X_train)]
 X_test_scaled = X_scaled[len(X_train):]
 
 # BON - Fit scaler seulement sur train
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)  # Même fit
+X_test_scaled = scaler.transform(X_test) # Même fit
 ```
 
 ### 4. Confondre Precision et Recall

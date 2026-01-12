@@ -1,5 +1,3 @@
-# TensorFlow RAG Dataset - 05: Optimiseurs et Learning Rate Scheduling
-
 ## Optimiseurs fondamentaux
 
 TensorFlow/Keras propose plusieurs optimiseurs optimisés pour le deep learning :
@@ -11,17 +9,17 @@ import tensorflow as tf
 from tensorflow import keras
 
 optimizer = keras.optimizers.SGD(
-    learning_rate=0.01,
-    momentum=0.9,           # Norme: 0.9
-    decay=0.0001,           # Learning rate decay
-    nesterov=True           # Nesterov momentum
+ learning_rate=0.01,
+ momentum=0.9, # Norme: 0.9
+ decay=0.0001, # Learning rate decay
+ nesterov=True # Nesterov momentum
 )
 
 # Utilisation dans training loop
 model.compile(
-    optimizer=optimizer,
-    loss='sparse_categorical_crossentropy',
-    metrics=['accuracy']
+ optimizer=optimizer,
+ loss='sparse_categorical_crossentropy',
+ metrics=['accuracy']
 )
 
 history = model.fit(X_train, y_train, epochs=10, batch_size=32)
@@ -29,13 +27,13 @@ history = model.fit(X_train, y_train, epochs=10, batch_size=32)
 # Ou dans custom loop
 @tf.function
 def train_step(X_batch, y_batch):
-    with tf.GradientTape() as tape:
-        y_pred = model(X_batch, training=True)
-        loss = criterion(y_pred, y_batch)
-    
-    gradients = tape.gradient(loss, model.trainable_variables)
-    optimizer.apply_gradients(zip(gradients, model.trainable_variables))
-    return loss
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch, training=True)
+ loss = criterion(y_pred, y_batch)
+ 
+ gradients = tape.gradient(loss, model.trainable_variables)
+ optimizer.apply_gradients(zip(gradients, model.trainable_variables))
+ return loss
 ```
 
 ### Adam (Adaptive Moment Estimation)
@@ -43,18 +41,18 @@ def train_step(X_batch, y_batch):
 ```python
 # L'optimiseur le plus populaire en deep learning
 optimizer = keras.optimizers.Adam(
-    learning_rate=0.001,     # Défaut 0.001
-    beta_1=0.9,              # Momentum
-    beta_2=0.999,            # RMSprop
-    epsilon=1e-8,            # Stabilité numérique
-    decay=0.0                # Learning rate decay
+ learning_rate=0.001, # Défaut 0.001
+ beta_1=0.9, # Momentum
+ beta_2=0.999, # RMSprop
+ epsilon=1e-8, # Stabilité numérique
+ decay=0.0 # Learning rate decay
 )
 
 # Plus facile à tuner que SGD
 model.compile(
-    optimizer=optimizer,
-    loss='mse',
-    metrics=['mae']
+ optimizer=optimizer,
+ loss='mse',
+ metrics=['mae']
 )
 ```
 
@@ -63,8 +61,8 @@ model.compile(
 ```python
 # Préféré à Adam pour deep learning moderne
 optimizer = keras.optimizers.experimental.AdamW(
-    learning_rate=0.001,
-    weight_decay=0.01           # Découplé du gradient descent
+ learning_rate=0.001,
+ weight_decay=0.01 # Découplé du gradient descent
 )
 
 # Meilleure régularisation que Adam
@@ -101,10 +99,10 @@ decay_steps = 100000
 decay_rate = 0.96
 
 lr_schedule = keras.optimizers.schedules.ExponentialDecay(
-    initial_learning_rate=initial_learning_rate,
-    decay_steps=decay_steps,
-    decay_rate=decay_rate,
-    staircase=True  # Decay par étapes ou continu
+ initial_learning_rate=initial_learning_rate,
+ decay_steps=decay_steps,
+ decay_rate=decay_rate,
+ staircase=True # Decay par étapes ou continu
 )
 
 optimizer = keras.optimizers.SGD(learning_rate=lr_schedule)
@@ -118,21 +116,21 @@ model.fit(X_train, y_train, epochs=100)
 ```python
 # Réduire LR à intervalles fixes
 def step_decay(epoch):
-    initial_lr = 0.1
-    if epoch < 10:
-        return initial_lr
-    elif epoch < 20:
-        return initial_lr * 0.1
-    else:
-        return initial_lr * 0.01
+ initial_lr = 0.1
+ if epoch < 10:
+ return initial_lr
+ elif epoch < 20:
+ return initial_lr * 0.1
+ else:
+ return initial_lr * 0.01
 
 lr_callback = keras.callbacks.LearningRateScheduler(step_decay)
 
 model.compile(optimizer='sgd', loss='mse')
 model.fit(
-    X_train, y_train,
-    epochs=30,
-    callbacks=[lr_callback]
+ X_train, y_train,
+ epochs=30,
+ callbacks=[lr_callback]
 )
 ```
 
@@ -144,9 +142,9 @@ initial_learning_rate = 0.1
 decay_steps = 1000
 
 lr_schedule = keras.optimizers.schedules.CosineDecay(
-    initial_learning_rate=initial_learning_rate,
-    decay_steps=decay_steps,
-    alpha=0.0  # LR minimum
+ initial_learning_rate=initial_learning_rate,
+ decay_steps=decay_steps,
+ alpha=0.0 # LR minimum
 )
 
 optimizer = keras.optimizers.SGD(learning_rate=lr_schedule)
@@ -160,19 +158,19 @@ model.fit(X_train, y_train, epochs=10)
 ```python
 # Réduire LR basé sur métrique de validation
 reduce_lr = keras.callbacks.ReduceLROnPlateau(
-    monitor='val_loss',          # Métrique à monitorer
-    factor=0.1,                   # LR *= 0.1
-    patience=5,                   # Attendre 5 epochs sans amélioration
-    min_lr=1e-6,                 # LR minimum
-    verbose=1
+ monitor='val_loss', # Métrique à monitorer
+ factor=0.1, # LR *= 0.1
+ patience=5, # Attendre 5 epochs sans amélioration
+ min_lr=1e-6, # LR minimum
+ verbose=1
 )
 
 model.compile(optimizer='adam', loss='mse')
 history = model.fit(
-    X_train, y_train,
-    validation_data=(X_val, y_val),
-    epochs=100,
-    callbacks=[reduce_lr]
+ X_train, y_train,
+ validation_data=(X_val, y_val),
+ epochs=100,
+ callbacks=[reduce_lr]
 )
 ```
 
@@ -183,33 +181,33 @@ history = model.fit(
 # Warmup: augmenter progressivement pendant quelques epochs
 
 class LinearWarmupDecay(keras.optimizers.schedules.LearningRateSchedule):
-    def __init__(self, initial_learning_rate, warmup_steps, total_steps):
-        super().__init__()
-        self.initial_learning_rate = initial_learning_rate
-        self.warmup_steps = warmup_steps
-        self.total_steps = total_steps
-    
-    def __call__(self, step):
-        if step < self.warmup_steps:
-            # Augmenter linéairement
-            return self.initial_learning_rate * step / self.warmup_steps
-        else:
-            # Après warmup: cosine decay
-            progress = (step - self.warmup_steps) / (self.total_steps - self.warmup_steps)
-            return self.initial_learning_rate * 0.5 * (1 + tf.math.cos(tf.constant(3.14159) * progress))
-    
-    def get_config(self):
-        return {
-            'initial_learning_rate': self.initial_learning_rate,
-            'warmup_steps': self.warmup_steps,
-            'total_steps': self.total_steps
-        }
+ def __init__(self, initial_learning_rate, warmup_steps, total_steps):
+ super().__init__()
+ self.initial_learning_rate = initial_learning_rate
+ self.warmup_steps = warmup_steps
+ self.total_steps = total_steps
+ 
+ def __call__(self, step):
+ if step < self.warmup_steps:
+ # Augmenter linéairement
+ return self.initial_learning_rate * step / self.warmup_steps
+ else:
+ # Après warmup: cosine decay
+ progress = (step - self.warmup_steps) / (self.total_steps - self.warmup_steps)
+ return self.initial_learning_rate * 0.5 * (1 + tf.math.cos(tf.constant(3.14159) * progress))
+ 
+ def get_config(self):
+ return {
+ 'initial_learning_rate': self.initial_learning_rate,
+ 'warmup_steps': self.warmup_steps,
+ 'total_steps': self.total_steps
+ }
 
 # Utilisation
 lr_schedule = LinearWarmupDecay(
-    initial_learning_rate=0.001,
-    warmup_steps=1000,
-    total_steps=10000
+ initial_learning_rate=0.001,
+ warmup_steps=1000,
+ total_steps=10000
 )
 
 optimizer = keras.optimizers.Adam(learning_rate=lr_schedule)
@@ -223,46 +221,44 @@ model.fit(X_train, y_train, epochs=100)
 # Clipper gradients si trop grands (exploding gradients)
 
 optimizer = keras.optimizers.Adam(learning_rate=0.001)
-optimizer.clipvalue = 1.0  # Clip par valeur
+optimizer.clipvalue = 1.0 # Clip par valeur
 # Ou
-optimizer.clipnorm = 1.0   # Clip par norme (mieux)
+optimizer.clipnorm = 1.0 # Clip par norme (mieux)
 
 model.compile(optimizer=optimizer, loss='mse')
 
 # Ou dans custom training loop
 @tf.function
 def train_step(X_batch, y_batch):
-    with tf.GradientTape() as tape:
-        y_pred = model(X_batch, training=True)
-        loss = criterion(y_pred, y_batch)
-    
-    gradients = tape.gradient(loss, model.trainable_variables)
-    # Clipper gradients
-    clipped_gradients = [tf.clip_by_norm(g, 1.0) for g in gradients]
-    optimizer.apply_gradients(zip(clipped_gradients, model.trainable_variables))
-    return loss
-```
-
-Utile pour RNN/Transformers où gradients peuvent exploser.
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch, training=True)
+ loss = criterion(y_pred, y_batch)
+ 
+ gradients = tape.gradient(loss, model.trainable_variables)
+ # Clipper gradients
+ clipped_gradients = [tf.clip_by_norm(g, 1.0) for g in gradients]
+ optimizer.apply_gradients(zip(clipped_gradients, model.trainable_variables))
+ return loss
+``Ùtile pour RNN/Transformers où gradients peuvent exploser.
 
 ## Early Stopping
 
 ```python
 # Arrêter entraînement si validation loss ne s'améliore pas
 early_stopping = keras.callbacks.EarlyStopping(
-    monitor='val_loss',
-    patience=5,              # Attendre 5 epochs
-    min_delta=0.001,         # Amélioration minimale
-    restore_best_weights=True  # Restaurer meilleurs poids
+ monitor='val_loss',
+ patience=5, # Attendre 5 epochs
+ min_delta=0.001, # Amélioration minimale
+ restore_best_weights=True # Restaurer meilleurs poids
 )
 
 model.compile(optimizer='adam', loss='mse')
 history = model.fit(
-    X_train, y_train,
-    validation_data=(X_val, y_val),
-    epochs=1000,
-    callbacks=[early_stopping],
-    verbose=0
+ X_train, y_train,
+ validation_data=(X_val, y_val),
+ epochs=1000,
+ callbacks=[early_stopping],
+ verbose=0
 )
 
 print(f"Stopped at epoch {len(history.history['loss'])}")
@@ -278,42 +274,42 @@ optimizer = keras.optimizers.Adam(learning_rate=0.001)
 
 @tf.function
 def train_step_accumulated(X_batch, y_batch, tape_accum, grad_accum):
-    with tf.GradientTape() as tape:
-        y_pred = model(X_batch, training=True)
-        loss = criterion(y_pred, y_batch) / accumulation_steps
-    
-    gradients = tape.gradient(loss, model.trainable_variables)
-    
-    # Accumuler gradients
-    for i, g in enumerate(gradients):
-        if grad_accum[i] is None:
-            grad_accum[i] = g
-        else:
-            grad_accum[i] += g
-    
-    return loss
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch, training=True)
+ loss = criterion(y_pred, y_batch) / accumulation_steps
+ 
+ gradients = tape.gradient(loss, model.trainable_variables)
+ 
+ # Accumuler gradients
+ for i, g in enumerate(gradients):
+ if grad_accum[i] is None:
+ grad_accum[i] = g
+ else:
+ grad_accum[i] += g
+ 
+ return loss
 
 # Ou plus simplement avec custom training loop
 accumulated_grads = [None] * len(model.trainable_variables)
 
 for batch_idx, (X_batch, y_batch) in enumerate(train_dataset):
-    with tf.GradientTape() as tape:
-        y_pred = model(X_batch, training=True)
-        loss = criterion(y_pred, y_batch) / accumulation_steps
-    
-    gradients = tape.gradient(loss, model.trainable_variables)
-    
-    # Accumuler
-    for i, g in enumerate(gradients):
-        if accumulated_grads[i] is None:
-            accumulated_grads[i] = g
-        else:
-            accumulated_grads[i] += g
-    
-    # Appliquer tous les accumulation_steps
-    if (batch_idx + 1) % accumulation_steps == 0:
-        optimizer.apply_gradients(zip(accumulated_grads, model.trainable_variables))
-        accumulated_grads = [None] * len(model.trainable_variables)
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch, training=True)
+ loss = criterion(y_pred, y_batch) / accumulation_steps
+ 
+ gradients = tape.gradient(loss, model.trainable_variables)
+ 
+ # Accumuler
+ for i, g in enumerate(gradients):
+ if accumulated_grads[i] is None:
+ accumulated_grads[i] = g
+ else:
+ accumulated_grads[i] += g
+ 
+ # Appliquer tous les accumulation_steps
+ if (batch_idx + 1) % accumulation_steps == 0:
+ optimizer.apply_gradients(zip(accumulated_grads, model.trainable_variables))
+ accumulated_grads = [None] * len(model.trainable_variables)
 
 # Effet: Équivalent à batch_size * accumulation_steps
 # Mais avec memory de batch_size seul
@@ -327,58 +323,58 @@ from tensorflow import keras
 
 # 1. Créer modèle
 model = keras.Sequential([
-    keras.layers.Dense(64, activation='relu', input_shape=(10,)),
-    keras.layers.Dropout(0.3),
-    keras.layers.Dense(2)
+ keras.layers.Dense(64, activation='relu', input_shape=(10,)),
+ keras.layers.Dropout(0.3),
+ keras.layers.Dense(2)
 ])
 
 # 2. Learning rate schedule
 lr_schedule = keras.optimizers.schedules.ExponentialDecay(
-    initial_learning_rate=0.001,
-    decay_steps=10000,
-    decay_rate=0.96
+ initial_learning_rate=0.001,
+ decay_steps=10000,
+ decay_rate=0.96
 )
 
 # 3. Optimizer
 optimizer = keras.optimizers.Adam(
-    learning_rate=lr_schedule,
-    clipnorm=1.0
+ learning_rate=lr_schedule,
+ clipnorm=1.0
 )
 
 # 4. Callbacks
 callbacks = [
-    keras.callbacks.EarlyStopping(
-        monitor='val_loss',
-        patience=5,
-        restore_best_weights=True
-    ),
-    keras.callbacks.ReduceLROnPlateau(
-        monitor='val_loss',
-        factor=0.5,
-        patience=3,
-        min_lr=1e-7
-    ),
-    keras.callbacks.ModelCheckpoint(
-        'best_model.keras',
-        monitor='val_loss',
-        save_best_only=True
-    )
+ keras.callbacks.EarlyStopping(
+ monitor='val_loss',
+ patience=5,
+ restore_best_weights=True
+ ),
+ keras.callbacks.ReduceLROnPlateau(
+ monitor='val_loss',
+ factor=0.5,
+ patience=3,
+ min_lr=1e-7
+ ),
+ keras.callbacks.ModelCheckpoint(
+ 'best_model.keras',
+ monitor='val_loss',
+ save_best_only=True
+ )
 ]
 
 # 5. Compiler
 model.compile(
-    optimizer=optimizer,
-    loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
-    metrics=['accuracy']
+ optimizer=optimizer,
+ loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+ metrics=['accuracy']
 )
 
 # 6. Fit (entraîner)
 history = model.fit(
-    train_dataset,
-    validation_data=val_dataset,
-    epochs=100,
-    callbacks=callbacks,
-    verbose=1
+ train_dataset,
+ validation_data=val_dataset,
+ epochs=100,
+ callbacks=callbacks,
+ verbose=1
 )
 
 # 7. Évaluer
@@ -418,9 +414,9 @@ model.compile(optimizer=optimizer, loss='mse')
 ```python
 # MAUVAIS - L2 reg dans loss (affecte aussi l'optimizer)
 def loss_with_l2(y_true, y_pred):
-    mse = keras.losses.mse(y_true, y_pred)
-    l2 = 0.01 * sum([tf.reduce_sum(w ** 2) for w in model.weights])
-    return mse + l2
+ mse = keras.losses.mse(y_true, y_pred)
+ l2 = 0.01 * sum([tf.reduce_sum(w ** 2) for w in model.weights])
+ return mse + l2
 
 # BON - Weight decay dans optimizer ou couches
 optimizer = keras.optimizers.experimental.AdamW(learning_rate=0.001, weight_decay=0.01)

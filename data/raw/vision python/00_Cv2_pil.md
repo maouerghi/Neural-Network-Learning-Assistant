@@ -1,5 +1,3 @@
-# Vision par Ordinateur : OpenCV et PIL/Pillow
-
 ## 1. Installation
 
 ### OpenCV
@@ -42,7 +40,7 @@ plt.axis('off')
 plt.show()
 
 # Informations sur l'image
-print(f"Shape: {img.shape}")  # (hauteur, largeur, canaux)
+print(f"Shape: {img.shape}") # (hauteur, largeur, canaux)
 print(f"Type: {img.dtype}")
 print(f"Min: {img.min()}, Max: {img.max()}")
 ```
@@ -62,8 +60,8 @@ plt.axis('off')
 plt.show()
 
 # Informations
-print(f"Size: {img.size}")        # (largeur, hauteur)
-print(f"Mode: {img.mode}")        # 'RGB', 'RGBA', etc.
+print(f"Size: {img.size}") # (largeur, hauteur)
+print(f"Mode: {img.mode}") # 'RGB', 'RGBA', etc.
 
 # Convertir en numpy array
 img_array = np.array(img)
@@ -88,9 +86,9 @@ new_height = height // 2
 img_resized = cv2.resize(img, (new_width, new_height))
 
 # Différentes interpolations
-img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_LINEAR)  # Par défaut
-img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_CUBIC)   # Meilleure qualité
-img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_AREA)    # Pour réduire
+img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_LINEAR) # Par défaut
+img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_CUBIC) # Meilleure qualité
+img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_AREA) # Pour réduire
 ```
 
 ### PIL
@@ -133,7 +131,7 @@ height, width = img.shape[:2]
 
 # Créer la matrice de rotation
 center = (width // 2, height // 2)
-angle = 30  # degrés
+angle = 30 # degrés
 scale = 1.0
 rotation_matrix = cv2.getRotationMatrix2D(center, angle, scale)
 
@@ -163,8 +161,8 @@ shift_x, shift_y = 50, 30
 
 # Matrice de translation
 translation_matrix = np.float32([
-    [1, 0, shift_x],
-    [0, 1, shift_y]
+ [1, 0, shift_x],
+ [0, 1, shift_y]
 ])
 
 img_shifted = cv2.warpAffine(img, translation_matrix, (width, height))
@@ -218,8 +216,8 @@ import numpy as np
 
 # y = ax + b
 # a = contraste, b = luminosité
-alpha = 1.2  # Contraste
-beta = 30    # Luminosité
+alpha = 1.2 # Contraste
+beta = 30 # Luminosité
 
 img_adjusted = cv2.convertScaleAbs(img * alpha + beta)
 ```
@@ -234,31 +232,31 @@ import numpy as np
 from pathlib import Path
 
 def load_images_from_folder(folder_path, target_size=(224, 224)):
-    """Charger toutes les images d'un dossier"""
-    images = []
-    labels = []
-    
-    for class_idx, class_folder in enumerate(sorted(os.listdir(folder_path))):
-        class_path = os.path.join(folder_path, class_folder)
-        
-        if not os.path.isdir(class_path):
-            continue
-        
-        for img_name in os.listdir(class_path):
-            img_path = os.path.join(class_path, img_name)
-            
-            # Charger et redimensionner
-            img = cv2.imread(img_path)
-            if img is None:
-                continue
-            
-            img = cv2.resize(img, target_size)
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-            
-            images.append(img)
-            labels.append(class_idx)
-    
-    return np.array(images), np.array(labels)
+ """Charger toutes les images d'un dossier"""
+ images = []
+ labels = []
+ 
+ for class_idx, class_folder in enumerate(sorted(os.listdir(folder_path))):
+ class_path = os.path.join(folder_path, class_folder)
+ 
+ if not os.path.isdir(class_path):
+ continue
+ 
+ for img_name in os.listdir(class_path):
+ img_path = os.path.join(class_path, img_name)
+ 
+ # Charger et redimensionner
+ img = cv2.imread(img_path)
+ if img is None:
+ continue
+ 
+ img = cv2.resize(img, target_size)
+ img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+ 
+ images.append(img)
+ labels.append(class_idx)
+ 
+ return np.array(images), np.array(labels)
 
 # Utilisation
 X, y = load_images_from_folder('path/to/dataset', target_size=(224, 224))
@@ -273,49 +271,49 @@ import numpy as np
 from sklearn.utils import shuffle
 
 def load_and_augment_images(folder_path, target_size=(224, 224), augment=True):
-    """Charger les images avec augmentation optionnelle"""
-    images = []
-    labels = []
-    
-    for class_idx, class_folder in enumerate(sorted(os.listdir(folder_path))):
-        class_path = os.path.join(folder_path, class_folder)
-        
-        if not os.path.isdir(class_path):
-            continue
-        
-        for img_name in os.listdir(class_path):
-            img_path = os.path.join(class_path, img_name)
-            img = cv2.imread(img_path)
-            
-            if img is None:
-                continue
-            
-            img = cv2.resize(img, target_size)
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-            images.append(img)
-            labels.append(class_idx)
-            
-            # Augmentation : ajouter variations
-            if augment:
-                # Flip horizontal
-                img_flipped = cv2.flip(img, 1)
-                images.append(img_flipped)
-                labels.append(class_idx)
-                
-                # Rotation légère
-                h, w = img.shape[:2]
-                M = cv2.getRotationMatrix2D((w//2, h//2), 15, 1)
-                img_rotated = cv2.warpAffine(img, M, (w, h))
-                images.append(img_rotated)
-                labels.append(class_idx)
-    
-    X = np.array(images)
-    y = np.array(labels)
-    
-    # Mélanger
-    X, y = shuffle(X, y)
-    
-    return X, y
+ """Charger les images avec augmentation optionnelle"""
+ images = []
+ labels = []
+ 
+ for class_idx, class_folder in enumerate(sorted(os.listdir(folder_path))):
+ class_path = os.path.join(folder_path, class_folder)
+ 
+ if not os.path.isdir(class_path):
+ continue
+ 
+ for img_name in os.listdir(class_path):
+ img_path = os.path.join(class_path, img_name)
+ img = cv2.imread(img_path)
+ 
+ if img is None:
+ continue
+ 
+ img = cv2.resize(img, target_size)
+ img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+ images.append(img)
+ labels.append(class_idx)
+ 
+ # Augmentation : ajouter variations
+ if augment:
+ # Flip horizontal
+ img_flipped = cv2.flip(img, 1)
+ images.append(img_flipped)
+ labels.append(class_idx)
+ 
+ # Rotation légère
+ h, w = img.shape[:2]
+ M = cv2.getRotationMatrix2D((w//2, h//2), 15, 1)
+ img_rotated = cv2.warpAffine(img, M, (w, h))
+ images.append(img_rotated)
+ labels.append(class_idx)
+ 
+ X = np.array(images)
+ y = np.array(labels)
+ 
+ # Mélanger
+ X, y = shuffle(X, y)
+ 
+ return X, y
 
 # Utilisation
 X, y = load_and_augment_images('path/to/dataset', augment=True)
@@ -367,53 +365,53 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 def preprocess_dataset(dataset_path, target_size=(224, 224)):
-    """Pipeline complet de prétraitement"""
-    
-    print("Loading images...")
-    images = []
-    labels = []
-    class_names = []
-    
-    for class_idx, class_name in enumerate(sorted(os.listdir(dataset_path))):
-        class_path = os.path.join(dataset_path, class_name)
-        if not os.path.isdir(class_path):
-            continue
-        
-        class_names.append(class_name)
-        
-        for img_name in os.listdir(class_path):
-            img_path = os.path.join(class_path, img_name)
-            
-            # Charger
-            img = cv2.imread(img_path)
-            if img is None:
-                continue
-            
-            # Redimensionner
-            img = cv2.resize(img, target_size)
-            
-            # Convertir BGR -> RGB
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-            
-            # Normaliser
-            img = img.astype('float32') / 255.0
-            
-            images.append(img)
-            labels.append(class_idx)
-    
-    X = np.array(images)
-    y = np.array(labels)
-    
-    # Division train/test
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
-    )
-    
-    print(f"Training set: {X_train.shape}")
-    print(f"Test set: {X_test.shape}")
-    print(f"Classes: {class_names}")
-    
-    return X_train, X_test, y_train, y_test, class_names
+ """Pipeline complet de prétraitement"""
+ 
+ print("Loading images...")
+ images = []
+ labels = []
+ class_names = []
+ 
+ for class_idx, class_name in enumerate(sorted(os.listdir(dataset_path))):
+ class_path = os.path.join(dataset_path, class_name)
+ if not os.path.isdir(class_path):
+ continue
+ 
+ class_names.append(class_name)
+ 
+ for img_name in os.listdir(class_path):
+ img_path = os.path.join(class_path, img_name)
+ 
+ # Charger
+ img = cv2.imread(img_path)
+ if img is None:
+ continue
+ 
+ # Redimensionner
+ img = cv2.resize(img, target_size)
+ 
+ # Convertir BGR -> RGB
+ img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+ 
+ # Normaliser
+ img = img.astype('float32') / 255.0
+ 
+ images.append(img)
+ labels.append(class_idx)
+ 
+ X = np.array(images)
+ y = np.array(labels)
+ 
+ # Division train/test
+ X_train, X_test, y_train, y_test = train_test_split(
+ X, y, test_size=0.2, random_state=42, stratify=y
+ )
+ 
+ print(f"Training set: {X_train.shape}")
+ print(f"Test set: {X_test.shape}")
+ print(f"Classes: {class_names}")
+ 
+ return X_train, X_test, y_train, y_test, class_names
 
 # Utilisation
 X_train, X_test, y_train, y_test, classes = preprocess_dataset('data/banana_sushi')
@@ -425,18 +423,18 @@ X_train, X_test, y_train, y_test, classes = preprocess_dataset('data/banana_sush
 import matplotlib.pyplot as plt
 
 def plot_image_grid(images, labels, class_names, rows=3, cols=3):
-    """Afficher une grille d'images avec labels"""
-    fig, axes = plt.subplots(rows, cols, figsize=(12, 10))
-    axes = axes.flatten()
-    
-    for idx in range(rows * cols):
-        ax = axes[idx]
-        ax.imshow(images[idx])
-        ax.set_title(f"Label: {class_names[labels[idx]]}")
-        ax.axis('off')
-    
-    plt.tight_layout()
-    plt.show()
+ """Afficher une grille d'images avec labels"""
+ fig, axes = plt.subplots(rows, cols, figsize=(12, 10))
+ axes = axes.flatten()
+ 
+ for idx in range(rows * cols):
+ ax = axes[idx]
+ ax.imshow(images[idx])
+ ax.set_title(f"Label: {class_names[labels[idx]]}")
+ ax.axis('off')
+ 
+ plt.tight_layout()
+ plt.show()
 
 # Utilisation
 plot_image_grid(X_train, y_train, classes, rows=3, cols=3)
