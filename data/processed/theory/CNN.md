@@ -16,7 +16,7 @@ est inspiré par le cortex visuel des animaux. Les neurones de cette région du 
 sorte à ce qu'ils correspondent à des régions (appelés champs réceptifs) qui se chevauchent lors du pavage
 du champ visuel. Ils sont de plus organisés de manière hiérarchique, en couches (aire visuelle primaire V1,
 secondaire V2, puis aires V3, V4, V5 et V6, gyrus temporal inférieur), chacune des couches étant spécialisée
-dans une tâche, de plus en plus abstraite en allant de l'entrée vers la sortie. En simplifiant à l'extrême, une
+dans une tˆache, de plus en plus abstraite en allant de l'entrée vers la sortie. En simplifiant à l'extrˆeme, une
 fois que les signaux lumineux sont rec¸us par la rétine et convertis en potentiels d'action :
 — L'aire primaire V1 s'intéresse principalement à la détection de contours, ces contours étant définis
 comme des zones de fort contraste de signaux visuels rec¸us.
@@ -89,11 +89,11 @@ Kh1,h2
 La taille du filtre (2h1 +1)×(2h2 +1) précise le champ visuel capturé et traité par K.
 Lorsque K parcourt I, le déplacement du filtre est réglé par deux paramètres de stride (horizontal et vertical).
 Un stride de 1 horizontal (respectivement vertical) signifie que K se déplace d'une position horizontale
-(resp. verticale) à chaque application de .1. Les valeurs de stride peuvent également être supérieures et ainsi
+(resp. verticale) à chaque application de .1. Les valeurs de stride peuvent également ˆetre supérieures et ainsi
 sous-échantillonner I.
-Le comportement du filtre sur les bords de I doit également être précisé, par l'intermédiaire d'un paramètre
-de padding. Si l'image convoluée (K∗I) doit posséder la même taille que I, alors 2h1 lignes de 0 (h1 en
-haut et h1 en bas) et 2h2 colonnes de 0 (h2 à gauche et h2 à droite) doivent être ajoutées. Dans le cas où la
+Le comportement du filtre sur les bords de I doit également ˆetre précisé, par l'intermédiaire d'un paramètre
+de padding. Si l'image convoluée (K∗I) doit posséder la mˆeme taille que I, alors 2h1 lignes de 0 (h1 en
+haut et h1 en bas) et 2h2 colonnes de 0 (h2 à gauche et h2 à droite) doivent ˆetre ajoutées. Dans le cas où la
 convolution est réalisée sans padding, l'image convoluée est de taille (n1 −2h1)×(n2 −2h2).
 DÉFINITION DES COUCHES
 Nous introduisons ici les différents types de couches utilisées dans les réseaux convolutifs. L'assemblage de
@@ -132,7 +132,7 @@ la couche (l −1) à la iecarte de la couche l (voir la figure 2-2).
 n(l)
 1et n(l)
 2doivent prendre en compte les effets de bords : lors du calcul de la convolution, seuls les pixels
-dont la somme est définie avec des indices positifs doivent être traités. Dans le cas où le padding n'est pas
+dont la somme est définie avec des indices positifs doivent ˆetre traités. Dans le cas où le padding n'est pas
 utilisé, les cartes de sortie ont donc une taille de n(l)
 1= n(l−1)
 1
@@ -388,10 +388,10 @@ i
 combinaison étant portés par le filtre K (équation .3).
 Souvent, les filtres utilisés pour calculer Y(l)
 i
-sont les mêmes, i.e. K(l)
+sont les mˆemes, i.e. K(l)
 i,j= K(l)
 i,kpour j , k. De plus, la somme
-dans l'équation (.3) peut être conduite sur un sous ensemble des cartes d'entrée.
+dans l'équation (.3) peut ˆetre conduite sur un sous ensemble des cartes d'entrée.
 Il est possible de mettre en correspondance la couche de convolution et l'opération (.3) qu'elle effectue, avec
 un perceptron multicouche. Pour cela, il suffit de réécrire l'équation (.3) : chaque carte Y(l)
 i
@@ -450,12 +450,12 @@ j
 
 r+u,s+v
 (.5)
-Les paramètres du réseau à entraˆıner (poids) peuvent alors être trouvés dans les filtres K(l)
+Les paramètres du réseau à entraˆıner (poids) peuvent alors ˆetre trouvés dans les filtres K(l)
 i,jet les matrices
 de biais B(l)
 i.
 Comme nous le verrons dans la section 2.4-, un sous-échantillonnage est utilisé pour diminuer l'influence
-du bruit et des distorsions dans les images. Le sous-échantillonnage peut être également réalisé simplement
+du bruit et des distorsions dans les images. Le sous-échantillonnage peut ˆetre également réalisé simplement
 avec des paramètres de stride, en sautant un nombre fixe de pixels dans les dimensions horizontale (saut
 s(l)
 1) et verticale (saut s(l)
@@ -478,7 +478,7 @@ s(l)
 .
 (.6)
 Un point clé des réseaux convolutifs est d'exploiter la corrélation spatiale des données. L'utilisation des
-noyaux permet d'alléger le modèle, plutôt que d'utiliser des couches complètement connectées.
+noyaux permet d'alléger le modèle, plutˆot que d'utiliser des couches complètement connectées.
 
 FIGURE 2-2 – Illustration d'une couche de
 convolution l. L'image d'entrée (l = 1) ou
@@ -621,9 +621,9 @@ Couche d'agrégation et de sous-échantillonnage
 Le sous-échantillonnage (pooling) des cartes obtenues par les couches précédentes a pour objectif d'assurer
 une robustesse au bruit et aux distorsions.
 La sortie d'une couche d'agrégation l (figure 2-4) est composée de n(l)= n(l−1)cartes de taille réduite.
-En général, l'agrégation est effectuée en déplac¸ant dans les cartes d'entrée une fenêtre de taille 2p × 2p
+En général, l'agrégation est effectuée en déplac¸ant dans les cartes d'entrée une fenˆetre de taille 2p × 2p
 toutes les q positions (il y a recouvrement si q < p et non recouvrement sinon), et en calculant, pour chaque
-position de la fenêtre, une seule valeur, affectée à la position centrale dans la carte de sortie. On distingue
+position de la fenˆetre, une seule valeur, affectée à la position centrale dans la carte de sortie. On distingue
 généralement deux types d'agrégation :
 
 −4
@@ -728,10 +728,10 @@ sous-
 échantillonnage l. Chacune des n(l−1)cartes de la
 couche l −1 est traitée individuellement. Chaque neurone
 des n(l)= n(l−1)cartes de sortie est la moyenne (ou
-le maximum) des valeurs contenues dans une fenêtre
+le maximum) des valeurs contenues dans une fenˆetre
 de taille donnée dans la carte correspondante de la
 couche (l −1).
-Le maximum : la valeur maximum dans la fenêtre est retenue.
+Le maximum : la valeur maximum dans la fenˆetre est retenue.
 Le maximum est souvent utilisé pour assurer une convergence rapide durant la phase d'entraˆınement.
 L'agrégation avec recouvrement, elle, semble assurer une réduction du phénomène de surapprentissage
 Couche complètement connectée
@@ -764,7 +764,7 @@ où w(l)
 i,j,r,sest le poids connectant le neurone en position (r,s) de la je carte de la couche (l −1) au ie neurone
 de la couche l.
 En pratique, les réseaux convolutifs sont utilisés pour apprendre une hiérarchie dans les données et la
-(ou les) couche(s) complètement connectée(s) est(sont) utilisée(s) en bout de réseau pour des tâches de
+(ou les) couche(s) complètement connectée(s) est(sont) utilisée(s) en bout de réseau pour des tˆaches de
 classification ou de régression.
 Une couche de classification classiquement mise en œuvre utilise le classifieur softmax, qui généralise la
 régression logistique au cas multiclasse (k classes). L'ensemble d'apprentissage Ea =
@@ -784,7 +784,7 @@ eW⊤
 lx(i)
 (.11)
 où W est la matrice des paramètres du modèle (les poids). Ces paramètres sont obtenus en minimisant une
-fonction de coût, qui peut par exemple s'écrire :
+fonction de coˆut, qui peut par exemple s'écrire :
 J(W) = −1
 m
 m
@@ -824,15 +824,15 @@ j=1
 W2
 ji
 (.12)
-où λ est un paramètre de régularisation contrôlant le second terme du coût qui pénalise les grandes valeurs
+où λ est un paramètre de régularisation contrˆolant le second terme du coˆut qui pénalise les grandes valeurs
 des poids (régularisation ℓ2).
 RÉGULARISATION
 Un des enjeux principaux en apprentissage automatique est de construire des algorithmes ayant une bonne
 capacité de généralisation. Les stratégies mises en œuvre pour arriver à cette fin rentrent dans la catégorie
 générale de la régularisation et de nombreuses méthodes sont aujourd'hui proposées en ce sens. Nous
 faisons ici un focus sur trois stratégies largement utilisées en apprentissage profond.
-Régularisation de la fonction de coût
-L'équation .12 est un exemple de régularisation de la fonction de coût, utilisée lors de la phase d'en-
+Régularisation de la fonction de coˆut
+L'équation .12 est un exemple de régularisation de la fonction de coˆut, utilisée lors de la phase d'en-
 traˆınement. À la fonction d'erreur est ajoutée une fonction des poids du réseau, qui peut prendre de multiples
 formes. Les deux principales stratégies sont :
 — La régularisation ℓ2 (ou ridge regression), qui force les poids à avoir une faible valeur absolue : un
@@ -843,10 +843,10 @@ poids de s'annuler. Un terme de régularisation, somme pondérée des valeurs ab
 ajouté à la fonction objectif.
 
 Les techniques de dropout se rapprochent des stratégies classiques de bagging en apprentissage automa-
-tique. L'objectif est d'entraˆıner un ensemble constitué de tous les sous-réseaux qui peuvent être construits
+tique. L'objectif est d'entraˆıner un ensemble constitué de tous les sous-réseaux qui peuvent ˆetre construits
 en supprimant des neurones (hors neurones d'entrée et de sortie) du réseau initial. Si le réseau comporte |W|
 neurones cachés, il existe ainsi 2|W|modèles possibles. En pratique, les neurones cachés se voient perturbés
-par un bruit binomial, qui a pour effet de les empêcher de fonctionner en groupe et de les rendre, au contraire,
+par un bruit binomial, qui a pour effet de les empˆecher de fonctionner en groupe et de les rendre, au contraire,
 plus indépendants. Le phénomène de surapprentissage est ainsi fortement réduit sur le réseau, qui doit
 décomposer les entrées en caractéristiques pertinentes, indépendamment les unes des autres. Les réseaux
 construits par dropout partagent partiellement leurs paramètres, ce qui diminue l'empreinte mémoire de la
@@ -858,19 +858,19 @@ activations des neurones identiques à celles durant l'apprentissage.
 Notons qu'il est également possible d'éteindre non pas un neurone, mais un poids. La stratégie correspon-
 dante est appelée DropConnect.
 Partage de paramètres
-La régularisation de la fonction de coût permet d'imposer aux poids certaines contraintes (par exemple
+La régularisation de la fonction de coˆut permet d'imposer aux poids certaines contraintes (par exemple
 de rester faibles en amplitude pour la régularisation ℓ2, ou de s'annuler pour la régularisation ℓ1). Il peut
-également être intéressant d'imposer certains a priori sur les poids, par exemple une dépendance entre les
+également ˆetre intéressant d'imposer certains a priori sur les poids, par exemple une dépendance entre les
 valeurs des paramètres.
 Une dépendance classique consiste à imposer que les valeurs de certains poids soient proches les unes des
 autres (dans le cas par exemple où deux modèles de classification M1 et M2, de paramètres W1 et W2,
 opèrent sur des données similaires et sur des classes identiques) et, là encore, une stratégie de pénalisation
-de la fonction objectif peut être utilisée. Cependant, il est plus courant dans ce cas d'imposer que les
+de la fonction objectif peut ˆetre utilisée. Cependant, il est plus courant dans ce cas d'imposer que les
 paramètres soient égaux (dans l'exemple précédent imposer W1 = W2) et d'arriver à une stratégie dite de
 partage des paramètres. Dans le cas des réseaux convolutifs utilisés en vision, cette régularisation est assez
 intuitive puisque les entrées (images) possèdent de nombreuses propriétés invariantes par transformations
-affines (une image de voiture reste une image de voiture, même si l'image est translatée ou mise à l'échelle,
-cf. figure 3-5). Le réseau exploite alors ce partage de paramètres, en calculant une même caractéristique
+affines (une image de voiture reste une image de voiture, mˆeme si l'image est translatée ou mise à l'échelle,
+cf. figure 3-5). Le réseau exploite alors ce partage de paramètres, en calculant une mˆeme caractéristique
 (un neurone et son poids) à différentes positions dans l'image. De ce fait, le nombre de paramètres est
 drastiquement réduit, ainsi que l'empreinte mémoire du réseau appris.
 image
@@ -879,9 +879,9 @@ x0
 x1
 x2
 FIGURE 3-5 – Partage de paramètres : les neurones voient
-des champs réceptifs distincts, mais partagent les mêmes pa-
+des champs réceptifs distincts, mais partagent les mˆemes pa-
 ramètres (poids). Leur capacité de détection d'un triangle
-restera la même, quelle que soit la position de l'objet dans
+restera la mˆeme, quelle que soit la position de l'objet dans
 l'image.
 INITIALISATION
 Une initialisation convenable des poids est essentielle pour assurer une convergence de la phase d'en-
@@ -918,7 +918,7 @@ Var(Y(l)) =
 n(l)Var(wi)
 l
 Var(xi)
-Chaque neurone peut donc varier dans un rapport de n(l)fois la variation de son entrée (qui est elle même
+Chaque neurone peut donc varier dans un rapport de n(l)fois la variation de son entrée (qui est elle mˆeme
 n(l−1)fois la variance de son entrée...)
 On a alors les cas de figure suivants :
 — si n(l)Var(wi) > 1 le gradient va tendre vers de grandes valeurs à mesure que l'on s'enfonce dans le
@@ -932,7 +932,7 @@ n(l−1) N (0,1)
 Cette procédure est la méthode d'initialisation de Xavier, ou de Glorot [4].
 Initialisation de He
 He a montré dans [7] que la méthode de Xavier pouvait ne pas fonctionner correctement lorsque les traite-
-ments non linéaires étaient effectués par la fonction ReLU. Les auteurs proposent alors de plutôt multiplier
+ments non linéaires étaient effectués par la fonction ReLU. Les auteurs proposent alors de plutˆot multiplier
 par
 √
 2
@@ -946,15 +946,15 @@ montrer qu'il existe des fonctions qu'un réseau à k couches peut représenter 
 nombre de neurones cachés qui est polynomial en le nombre des entrées), alors qu'un réseau à k−1 couches
 ne peut pas le faire, à moins d'avoir une combinatoire exponentielle sur le nombre de neurones cachés.
 
-Si l'intérêt de ces réseaux est manifeste, la complexité de leur utilisation vient de l'étape d'apprentissage.
+Si l'intérˆet de ces réseaux est manifeste, la complexité de leur utilisation vient de l'étape d'apprentissage.
 Jusqu'à récemment, l'algorithme utilisé était classique et consistait en une initialisation aléatoire des poids
 du réseau, suivie d'un entraˆınement sur un ensemble d'apprentissage, en minimisant une fonction objectif.
-Cependant, dans le cas des réseaux profonds, cette approche peut ne pas être adaptée :
-— Les données étiquetées doivent être en nombre suffisant pour permettre un entraˆınement efficace,
+Cependant, dans le cas des réseaux profonds, cette approche peut ne pas ˆetre adaptée :
+— Les données étiquetées doivent ˆetre en nombre suffisant pour permettre un entraˆınement efficace,
 d'autant plus que le réseau est complexe. Dans le cas contraire, un surapprentissage peut notamment
-être induit.
+ˆetre induit.
 — Sur un tel réseau, l'apprentissage se résume à l'optimisation d'une fonction fortement non convexe,
-qui amène presque sûrement à des minima locaux lorsque des algorithmes classiques sont utilisés.
+qui amène presque sˆurement à des minima locaux lorsque des algorithmes classiques sont utilisés.
 — Dans l'étape de rétropropagation, les gradients diminuent rapidement à mesure que le nombre de
 couches cachées augmente. La dérivée de la fonction objectif par rapport à W devient alors très
 faible à mesure que le calcul se rétropropage vers la couche d'entrée. Les poids des premières
@@ -975,7 +975,7 @@ niveau et que la sémantique vient avec les couches profondes. Ainsi, dans un pr
 les classes n'ont pas été apprises, on peut supposer qu'en conservant les premières couches on extraira des
 caractéristiques communes des images (bords, colorimétrie,...) et qu'en changeant les dernières couches (in-
 formation sémantique et haut niveau et étage de classification), c'est-à-dire en réapprenant les connexions,
-on spécifiera le nouveau réseau pour la nouvelle tâche de classification. Cette approche rentre dans le cadre
+on spécifiera le nouveau réseau pour la nouvelle tˆache de classification. Cette approche rentre dans le cadre
 des méthodes de transfer learning [10] et de fine tuning, cas particulier d'adaptation de domaine :
 — Les méthodes de transfert prennent un réseau déjà entraˆıné, enlèvent la dernière couche complètement
 connectée et traitent le réseau restant comme un extracteur de caractéristiques. Un nouveau classi-
@@ -992,14 +992,14 @@ un classifieur utilisé sur les caractéristiques calculées sur les premières 
 — Pour un jeu de données, similaire ou non, de grande taille, on utilise le fine tuning.
 Notons qu'il est toujours possible d'augmenter la taille du jeu de données par des technique d'augmentation
 de données.
-Dans le cas où un réseau ad hoc doit être construit et où une base d'apprentissage suffisante est disponible,
+Dans le cas où un réseau ad hoc doit ˆetre construit et où une base d'apprentissage suffisante est disponible,
 l'entraˆınement par optimisation reste possible. Il existe en particulier des techniques d'apprentissage couche
 à couche, lorsque les couches successives calculent des fonctions d'activation des couches précédentes
 (empilement d'autoencodeurs par exemple).
 
 L'idée est d'entraˆıner les couches une à une, d'abord dans un réseau à une couche cachée, puis à deux
 couches cachées... À chaque étape k, la couche k est ajoutée et a pour entrée la couche k−1 précédemment
-entraˆınée. L'entraˆınement peut être supervisé, mais le plus souvent il est non supervisé. Les poids issus de
+entraˆınée. L'entraˆınement peut ˆetre supervisé, mais le plus souvent il est non supervisé. Les poids issus de
 cet entraˆınement servent d'initialisation pour le réseau final.
 En comparaison des points précédents, cette approche est bien plus pertinente :
 — Les données non étiquetées sont très faciles à obtenir.
@@ -1010,10 +1010,10 @@ portantes sur les données).
 Visualisation du mécanisme des réseaux convolutifs
 Le mécanisme interne des réseaux convolutifs est mal compris et l'analyse des raisons qui font que leur
 puissance de prédiction est importante n'est pas aisée. S'il est toujours possible de rétroprojeter les acti-
-vations depuis la première couche de convolution, les couches d'agrégation et de rectification empêchent
-de comprendre le fonctionnement des couches suivantes, ce qui peut être gênant dans la construction et
+vations depuis la première couche de convolution, les couches d'agrégation et de rectification empˆechent
+de comprendre le fonctionnement des couches suivantes, ce qui peut ˆetre gˆenant dans la construction et
 l'amélioration de ces réseaux.
-Les méthodes de visualisation du fonctionnement des réseaux convolutifs peuvent être rangées en trois
+Les méthodes de visualisation du fonctionnement des réseaux convolutifs peuvent ˆetre rangées en trois
 catégories, décrites dans les paragraphes suivants.
 Méthodes de visualisation de base
 Les méthodes les plus simples consistent à visualiser les activations lors du passage d'une image dans le
@@ -1030,7 +1030,7 @@ mension.
 FIGURE 5-6 – Visualisation des filtres de la première couche d'AlexNet (à gauche, 64 filtres 11×11) et de
 ResNet-18 (à droite, 64 filtres 7×7).
 
-Plusieurs stratégies peuvent être adoptées pour sonder le fonctionnement d'un réseau convolutif, en utilisant
+Plusieurs stratégies peuvent ˆetre adoptées pour sonder le fonctionnement d'un réseau convolutif, en utilisant
 les informations portées par les cartes Y(l)
 i, parmi lesquelles :
 — Utiliser des couches de convolution transposée (improprement appelées parfois couches de déconvolution),
@@ -1056,7 +1056,7 @@ valeur d'activation correspondante est reportée en haut. On voit par exemple qu
 sensibles aux textes, d'autres aux réflexions spéculaires, ou encore aux hauts du corps (source : [3]).
 — Cacher (par un rectangle noir par exemple) différentes parties de l'image d'entrée qui est d'une
 certaine classe (disons un chien) et observer la sortie du réseau (la probabilité de la classe de l'image
-d'entrée). En représentant les valeurs de probabilité de la classe d'intérêt comme une fonction de
+d'entrée). En représentant les valeurs de probabilité de la classe d'intérˆet comme une fonction de
 la position du rectangle occultant, il est possible de voir si le réseau s'intéresse effectivement aux
 parties de l'image spécifiques de la classe, ou à des autres zones (le fond par exemple) (figure 5-8).
 Méthodes fondées sur le gradient
@@ -1081,7 +1081,7 @@ d'entrée, ce qui permet de souligner les parties de l'image auxquelles ce neuro
 lieu).
 FIGURE 5-9 – Approches par gradient de visualisation du fonctionnement d'un réseau convolutif. Compa-
 raison de la méthode de rétropropagation guidée et de Grad-CAM.(source : [11]).
-Ces gradients peuvent également être utilisés dans la méthode de montée de gradient (gradient Ascent),
+Ces gradients peuvent également ˆetre utilisés dans la méthode de montée de gradient (gradient Ascent),
 dont l'objectif est de générer une image qui active de manière maximale un neurone donné du réseau. Le
 principe est d'itérativement passer l'image d'entrée I dans le réseau pour obtenir les valeurs des cartes Y(l)
 i,
@@ -1099,7 +1099,7 @@ La classification d'images
 Premier domaine d'application des réseaux convolutifs, la classification d'images consiste à affecter une
 image à une classe, apprise par le réseau sur un grand nombre d'exemples. Depuis l'avènement d'ImageNet,
 et la mise en place de la compétition ILSVRC, les résultats obtenus ne cessent de s'améliorer et sont depuis
-quelques années la référence dans ce domaine (dépassant même les performances humaines en 2015).
+quelques années la référence dans ce domaine (dépassant mˆeme les performances humaines en 2015).
 .2
 L'annotation de scènes
 Des réseaux convolutifs ont été utilisés pour annoter des scènes 2D ou 2D+t, i.e. assigner à chaque pixel un
