@@ -62,7 +62,7 @@ VGG
 Les réseaux VGG (Visual Geometry Group, université d'Oxford) [8] ont été les premiers réseaux à utiliser
 de petits filtres de convolution (3×3) et à les combiner pour décrire des séquences de convolution, l'idée
 étant d'émuler l'effet de larges champs réceptifs par cette séquence. Cette technique amène malheureuse-
-ment à un nombre exponentiel de paramètres (le modèle entraˆıné qui peut être téléchargé a une taille de plus
+ment à un nombre exponentiel de paramètres (le modèle entraˆıné qui peut ˆetre téléchargé a une taille de plus
 de 500 Mo). VGG a concouru à ILSVRC 2014, a obtenu un taux de bonne classification de 92.3% mais n'a
 pas remporté le challenge. Aujourd'hui VGG et une famille de réseaux profonds (de A à E) qui varient par
 leur architecture (figures 1-3 et 1-4). Le nombre de paramètres (en millions) pour les réseaux de A à E est
@@ -193,7 +193,7 @@ FIGURE 1-4 – Réseau VGG16
 Inception
 Inception, proposé par Google, est le premier réseau dont les performances ont été augmentées pas seule-
 ment en augmentant le nombre de couches, mais en pensant et optimisant le design et l'architecture. L'idée
-est ici d'utiliser plusieurs filtres, de tailles différentes, sur la même image et de concaténer les résultats pour
+est ici d'utiliser plusieurs filtres, de tailles différentes, sur la mˆeme image et de concaténer les résultats pour
 générer une représentation plus robuste.
 Inception n'est pas un réseau, c'est une famille de réseaux : Network in Network [6], Inception V1 [10],
 Inception V2 [11], Xception [2],...
@@ -210,7 +210,7 @@ de taux de reconnaissance. D'autres améliorations théoriques (fonctions de per
 intermédiaires dans la phase d'apprentissage, introduction de caractères épars dans le réseau) ont également
 permis d'améliorer les performances (de calcul et de classification).
 Inception V2, puis V3 (figure 1-6) adoptent des techniques de factorisation (toute convolution par un filtre
-de taille plus grande que 3×3 peut être exprimée de manière plus efficace avec une série de filtres de taille
+de taille plus grande que 3×3 peut ˆetre exprimée de manière plus efficace avec une série de filtres de taille
 réduite) et de normalisation pour améliorer encore les performances.
 
 FIGURE 1-6 – Architecture d'inception V3
@@ -228,9 +228,9 @@ module ResNet (figure 1-7).
 FIGURE 1-7 – Module ResNet (source : [3])
 SqueezeNet
 SqueezeNet [4] est un réseau produit en 2016, qui n'est pas tant remarquable par ses performances (il atteint
-les mêmes niveaux de reconnaissance qu'AlexNet), mais par sa légèreté (le modèle entraˆıné sur ImageNet
+les mˆemes niveaux de reconnaissance qu'AlexNet), mais par sa légèreté (le modèle entraˆıné sur ImageNet
 a une taille de 4.9 Mo, et possède 50 fois moins de paramètres qu'AlexNet par exemple) et la rapidité avec
-laquelle il peut être entrainé.
+laquelle il peut ˆetre entrainé.
 SqueezeNet introduit des modules "Fire" (figure 1-8), composés d'une couche de convolution "squeeze",
 
 FIGURE 1-8 – Module Fire (source : [4])
@@ -270,12 +270,12 @@ model . save ( 'my\_model.h5' )
 
 La procédure sous Tensorflow est un peu plus complexe et est décrite ici.
 Transfer learning et fine tuning
-Il est possible d'utiliser les réseaux classiques pré-entrainés pour de nouvelles tâches. L'idée sous-jacente
+Il est possible d'utiliser les réseaux classiques pré-entrainés pour de nouvelles tˆaches. L'idée sous-jacente
 et que les premières couches capturent des caractéristiques bas niveau, et que la sémantique vient avec les
 couches profondes. Ainsi, dans un problème de classification, où les classes n'ont pas été apprises, on peut
 supposer qu'en conservant les premières couches on extraira des caractéristiques communes des images, et
 qu'en changeant les dernières couches (information sémantique et haut niveau et étage de classification),
-c'est à dire en réapprenant les connexions, on spécifiera le nouveau réseau pour la nouvelle tâche de classi-
+c'est à dire en réapprenant les connexions, on spécifiera le nouveau réseau pour la nouvelle tˆache de classi-
 fication.
 Cette approche rentre dans le cadre des méthodes de Transfer Learning [7] et de fine tuning, cas particulier
 d'adaptation de domaine :
@@ -309,12 +309,12 @@ m
 i=1
 ℓ(yi,h(xi))
 conduit à un sur apprentissage et un risque R(h) très loin du risque réel. Pour pallier ce problème, des
-connaissances a priori doivent être utilisées. Le Few-shot learning propose trois alternatives. Nous détaillons
+connaissances a priori doivent ˆetre utilisées. Le Few-shot learning propose trois alternatives. Nous détaillons
 ici l'une d'entre elles, l'augmentation de données.
 Les approches de cette catégorie utilisent des connaissances a priori sur les données pour enrichir Ss. On
 les regroupe parfois sous le vocable de méthodes d'augmentation de données. Si elles sont faciles à mettre
 en oeuvre et à comprendre, ces méthodes restent cependant dépendantes du domaine d'étude et ne peuvent
-être facilement généralisées.
+ˆetre facilement généralisées.
 Les principales stratégies sont résumées dans le tableau .1 et un exemple d'illustration est donné figure
 10.
 Transformation...
@@ -348,7 +348,7 @@ Pour ce faire, vous utiliserez l'objet ImageDataGenerator, que nous vous laisson
 — Créer le modèle. vous chargerez tout d'abord le réseau MobileNetV2 (fonction MobileNetV2). Vous
 supprimerez ensuite la dernière couche de ce réseau (la couche de classification) à l'aide de la fonc-
 tion pop, puis ajouterez votre propre couche de classification. Vous indiquerez ensuite quels poids ne
-doivent pas être réappris (en taggant les couches correspondantes avec le drapeau layer.trainable
+doivent pas ˆetre réappris (en taggant les couches correspondantes avec le drapeau layer.trainable
 = False), et réentrainerez le nouveau réseau sur la nouvelle base augmentée. Vous pourrez tester
 l'influence du nombre de couches non réentrainées.
 — Evaluer la précision de votre réseau.
