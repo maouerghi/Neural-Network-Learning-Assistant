@@ -1,5 +1,3 @@
-# PyTorch RAG Dataset - 11: Metrics et Evaluation
-
 ## Concept Fondamental: Pourquoi les Metrics?
 
 La loss ne dit pas tout. Une model peut avoir une loss basse mais classifier mal certaines classes.
@@ -44,8 +42,8 @@ y_pred = torch.tensor([0, 1, 0, 0, 1, 1, 0, 1])
 
 # Confusion Matrix
 cm = confusion_matrix(y_true.numpy(), y_pred.numpy())
-# [[4, 1],   # True Negatives=4, False Positives=1
-#  [1, 2]]   # False Negatives=1, True Positives=2
+# [[4, 1], # True Negatives=4, False Positives=1
+# [1, 2]] # False Negatives=1, True Positives=2
 
 # Extraire valeurs
 tn, fp, fn, tp = cm.ravel()
@@ -134,8 +132,8 @@ from sklearn.metrics import precision_recall_curve, average_precision_score
 
 # Utile quand positives sont rares (déséquilibrés)
 precision_vals, recall_vals, _ = precision_recall_curve(
-    y_true.numpy(), 
-    y_prob.numpy()
+ y_true.numpy(), 
+ y_prob.numpy()
 )
 
 ap = average_precision_score(y_true.numpy(), y_prob.numpy())
@@ -157,9 +155,9 @@ y_true_mc = torch.tensor([0, 1, 2, 0, 1, 2, 0, 1])
 y_pred_mc = torch.tensor([0, 1, 1, 0, 1, 2, 0, 2])
 
 # Différentes moyennes
-f1_weighted = f1_score(y_true_mc, y_pred_mc, average='weighted')  # Poids par classe
-f1_macro = f1_score(y_true_mc, y_pred_mc, average='macro')        # Moyenne simple
-f1_micro = f1_score(y_true_mc, y_pred_mc, average='micro')        # Globale
+f1_weighted = f1_score(y_true_mc, y_pred_mc, average='weighted') # Poids par classe
+f1_macro = f1_score(y_true_mc, y_pred_mc, average='macro') # Moyenne simple
+f1_micro = f1_score(y_true_mc, y_pred_mc, average='micro') # Globale
 
 print(f"F1 Weighted: {f1_weighted:.3f}")
 print(f"F1 Macro: {f1_macro:.3f}")
@@ -219,7 +217,7 @@ r2 = r2_score(y_true_reg, y_pred_reg)
 
 ```python
 def mape(y_true, y_pred):
-    return torch.mean(torch.abs((y_true - y_pred) / y_true))
+ return torch.mean(torch.abs((y_true - y_pred) / y_true))
 
 mape_val = mape(y_true_reg, y_pred_reg)
 # Utile pour comparer erreurs à différentes échelles
@@ -236,49 +234,49 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 
-model = nn.Linear(10, 2)  # Binary classification
+model = nn.Linear(10, 2) # Binary classification
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters())
 
 def evaluate_classification(model, dataloader):
-    model.eval()
-    
-    all_preds = []
-    all_probs = []
-    all_labels = []
-    
-    with torch.no_grad():
-        for X_batch, y_batch in dataloader:
-            logits = model(X_batch)
-            probs = torch.softmax(logits, dim=1)
-            preds = torch.argmax(logits, dim=1)
-            
-            all_preds.extend(preds.numpy())
-            all_probs.extend(probs[:, 1].numpy())  # Proba classe 1
-            all_labels.extend(y_batch.numpy())
-    
-    # Calculer metrics
-    metrics = {
-        'accuracy': accuracy_score(all_labels, all_preds),
-        'f1': f1_score(all_labels, all_preds),
-        'auc': roc_auc_score(all_labels, all_probs)
-    }
-    
-    return metrics
+ model.eval()
+ 
+ all_preds = []
+ all_probs = []
+ all_labels = []
+ 
+ with torch.no_grad():
+ for X_batch, y_batch in dataloader:
+ logits = model(X_batch)
+ probs = torch.softmax(logits, dim=1)
+ preds = torch.argmax(logits, dim=1)
+ 
+ all_preds.extend(preds.numpy())
+ all_probs.extend(probs[:, 1].numpy()) # Proba classe 1
+ all_labels.extend(y_batch.numpy())
+ 
+ # Calculer metrics
+ metrics = {
+ 'accuracy': accuracy_score(all_labels, all_preds),
+ 'f1': f1_score(all_labels, all_preds),
+ 'auc': roc_auc_score(all_labels, all_probs)
+ }
+ 
+ return metrics
 
 # Training
 for epoch in range(10):
-    for X_batch, y_batch in train_loader:
-        logits = model(X_batch)
-        loss = criterion(logits, y_batch)
-        
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-    
-    # Validation metrics
-    val_metrics = evaluate_classification(model, val_loader)
-    print(f"Epoch {epoch}: Accuracy={val_metrics['accuracy']:.3f}, F1={val_metrics['f1']:.3f}, AUC={val_metrics['auc']:.3f}")
+ for X_batch, y_batch in train_loader:
+ logits = model(X_batch)
+ loss = criterion(logits, y_batch)
+ 
+ optimizer.zero_grad()
+ loss.backward()
+ optimizer.step()
+ 
+ # Validation metrics
+ val_metrics = evaluate_classification(model, val_loader)
+ print(f"Epoch {epoch}: Accuracy={val_metrics['accuracy']:.3f}, F1={val_metrics['f1']:.3f}, AUC={val_metrics['auc']:.3f}")
 ```
 
 ### Regression
@@ -287,25 +285,25 @@ for epoch in range(10):
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 def evaluate_regression(model, dataloader):
-    model.eval()
-    
-    all_preds = []
-    all_labels = []
-    
-    with torch.no_grad():
-        for X_batch, y_batch in dataloader:
-            preds = model(X_batch)
-            
-            all_preds.extend(preds.squeeze().numpy())
-            all_labels.extend(y_batch.numpy())
-    
-    metrics = {
-        'mae': mean_absolute_error(all_labels, all_preds),
-        'rmse': np.sqrt(mean_squared_error(all_labels, all_preds)),
-        'r2': r2_score(all_labels, all_preds)
-    }
-    
-    return metrics
+ model.eval()
+ 
+ all_preds = []
+ all_labels = []
+ 
+ with torch.no_grad():
+ for X_batch, y_batch in dataloader:
+ preds = model(X_batch)
+ 
+ all_preds.extend(preds.squeeze().numpy())
+ all_labels.extend(y_batch.numpy())
+ 
+ metrics = {
+ 'mae': mean_absolute_error(all_labels, all_preds),
+ 'rmse': np.sqrt(mean_squared_error(all_labels, all_preds)),
+ 'r2': r2_score(all_labels, all_preds)
+ }
+ 
+ return metrics
 ```
 
 ---
@@ -319,24 +317,24 @@ import torch
 import torch.nn.functional as F
 
 def compute_perplexity(model, dataloader):
-    """Perplexity = exp(average_loss)"""
-    model.eval()
-    
-    total_loss = 0
-    total_tokens = 0
-    
-    with torch.no_grad():
-        for input_ids, attention_mask, labels in dataloader:
-            outputs = model(input_ids, attention_mask=attention_mask, labels=labels)
-            loss = outputs.loss
-            
-            total_loss += loss.item() * input_ids.shape[0]
-            total_tokens += input_ids.shape[0]
-    
-    avg_loss = total_loss / total_tokens
-    perplexity = torch.exp(torch.tensor(avg_loss))
-    
-    return perplexity.item()
+ """Perplexity = exp(average_loss)"""
+ model.eval()
+ 
+ total_loss = 0
+ total_tokens = 0
+ 
+ with torch.no_grad():
+ for input_ids, attention_mask, labels in dataloader:
+ outputs = model(input_ids, attention_mask=attention_mask, labels=labels)
+ loss = outputs.loss
+ 
+ total_loss += loss.item() * input_ids.shape[0]
+ total_tokens += input_ids.shape[0]
+ 
+ avg_loss = total_loss / total_tokens
+ perplexity = torch.exp(torch.tensor(avg_loss))
+ 
+ return perplexity.item()
 
 # Lower perplexity = better language model
 ppl = compute_perplexity(model, test_loader)
@@ -413,14 +411,14 @@ meteor = meteor_score([reference], hypothesis)
 
 ```python
 def compute_iou(pred_mask, gt_mask):
-    """
-    IoU = Intersection / Union
-    """
-    intersection = torch.logical_and(pred_mask, gt_mask).sum()
-    union = torch.logical_or(pred_mask, gt_mask).sum()
-    
-    iou = intersection.float() / union.float()
-    return iou.item()
+ """
+ IoU = Intersection / Union
+ """
+ intersection = torch.logical_and(pred_mask, gt_mask).sum()
+ union = torch.logical_or(pred_mask, gt_mask).sum()
+ 
+ iou = intersection.float() / union.float()
+ return iou.item()
 
 # Example
 pred = torch.tensor([[1, 1, 0], [1, 0, 0], [0, 0, 0]], dtype=torch.bool)
@@ -436,57 +434,57 @@ iou = compute_iou(pred, gt)
 from torchvision.ops import box_iou
 
 def compute_map(predictions, ground_truths, iou_threshold=0.5):
-    """
-    Simplified mAP calculation
-    predictions: list of (boxes, scores, class_ids)
-    ground_truths: list of (boxes, class_ids)
-    """
-    
-    # Pour chaque classe
-    aps = []
-    
-    for class_id in range(num_classes):
-        # Filter par classe
-        class_preds = [p for p in predictions if p['class_id'] == class_id]
-        class_gts = [g for g in ground_truths if g['class_id'] == class_id]
-        
-        # Sort predictions par score
-        class_preds.sort(key=lambda x: x['score'], reverse=True)
-        
-        # Calculer precision/recall
-        tp = []
-        fp = []
-        
-        for pred in class_preds:
-            # Trouver meilleur matching GT
-            best_iou = 0
-            best_gt_idx = -1
-            
-            for i, gt in enumerate(class_gts):
-                iou = box_iou(pred['box'], gt['box'])
-                if iou > best_iou:
-                    best_iou = iou
-                    best_gt_idx = i
-            
-            # TP si IoU > threshold et pas utilisé
-            if best_iou > iou_threshold and best_gt_idx not in used_indices:
-                tp.append(1)
-                used_indices.add(best_gt_idx)
-            else:
-                fp.append(1)
-        
-        # Average Precision
-        tp_cumsum = torch.cumsum(torch.tensor(tp), dim=0)
-        fp_cumsum = torch.cumsum(torch.tensor(fp), dim=0)
-        
-        recalls = tp_cumsum / len(class_gts)
-        precisions = tp_cumsum / (tp_cumsum + fp_cumsum)
-        
-        # AP = area under P-R curve
-        ap = torch.trapz(precisions, recalls)
-        aps.append(ap.item())
-    
-    return torch.mean(torch.tensor(aps)).item()  # mAP
+ """
+ Simplified mAP calculation
+ predictions: list of (boxes, scores, class_ids)
+ ground_truths: list of (boxes, class_ids)
+ """
+ 
+ # Pour chaque classe
+ aps = []
+ 
+ for class_id in range(num_classes):
+ # Filter par classe
+ class_preds = [p for p in predictions if p['class_id'] == class_id]
+ class_gts = [g for g in ground_truths if g['class_id'] == class_id]
+ 
+ # Sort predictions par score
+ class_preds.sort(key=lambda x: x['score'], reverse=True)
+ 
+ # Calculer precision/recall
+ tp = []
+ fp = []
+ 
+ for pred in class_preds:
+ # Trouver meilleur matching GT
+ best_iou = 0
+ best_gt_idx = -1
+ 
+ for i, gt in enumerate(class_gts):
+ iou = box_iou(pred['box'], gt['box'])
+ if iou > best_iou:
+ best_iou = iou
+ best_gt_idx = i
+ 
+ # TP si IoU > threshold et pas utilisé
+ if best_iou > iou_threshold and best_gt_idx not in used_indices:
+ tp.append(1)
+ used_indices.add(best_gt_idx)
+ else:
+ fp.append(1)
+ 
+ # Average Precision
+ tp_cumsum = torch.cumsum(torch.tensor(tp), dim=0)
+ fp_cumsum = torch.cumsum(torch.tensor(fp), dim=0)
+ 
+ recalls = tp_cumsum / len(class_gts)
+ precisions = tp_cumsum / (tp_cumsum + fp_cumsum)
+ 
+ # AP = area under P-R curve
+ ap = torch.trapz(precisions, recalls)
+ aps.append(ap.item())
+ 
+ return torch.mean(torch.tensor(aps)).item() # mAP
 ```
 
 ---
@@ -498,51 +496,51 @@ import pytorch_lightning as pl
 from torchmetrics import Accuracy, F1Score, AUROC
 
 class ClassificationModel(pl.LightningModule):
-    def __init__(self):
-        super().__init__()
-        self.model = nn.Linear(10, 2)
-        
-        # Metrics
-        self.train_acc = Accuracy(task='binary')
-        self.val_acc = Accuracy(task='binary')
-        self.val_f1 = F1Score(task='binary')
-        self.val_auroc = AUROC(task='binary')
-    
-    def forward(self, x):
-        return self.model(x)
-    
-    def training_step(self, batch, batch_idx):
-        x, y = batch
-        logits = self(x)
-        loss = F.cross_entropy(logits, y)
-        
-        # Log metrics
-        preds = torch.argmax(logits, dim=1)
-        self.train_acc(preds, y)
-        self.log('train_loss', loss)
-        self.log('train_acc', self.train_acc, on_step=True, on_epoch=True)
-        
-        return loss
-    
-    def validation_step(self, batch, batch_idx):
-        x, y = batch
-        logits = self(x)
-        loss = F.cross_entropy(logits, y)
-        
-        preds = torch.argmax(logits, dim=1)
-        probs = torch.softmax(logits, dim=1)
-        
-        self.val_acc(preds, y)
-        self.val_f1(preds, y)
-        self.val_auroc(probs[:, 1], y)
-        
-        self.log('val_loss', loss)
-        self.log('val_acc', self.val_acc)
-        self.log('val_f1', self.val_f1)
-        self.log('val_auroc', self.val_auroc)
-    
-    def configure_optimizers(self):
-        return torch.optim.Adam(self.parameters(), lr=0.001)
+ def __init__(self):
+ super().__init__()
+ self.model = nn.Linear(10, 2)
+ 
+ # Metrics
+ self.train_acc = Accuracy(task='binary')
+ self.val_acc = Accuracy(task='binary')
+ self.val_f1 = F1Score(task='binary')
+ self.val_auroc = AUROC(task='binary')
+ 
+ def forward(self, x):
+ return self.model(x)
+ 
+ def training_step(self, batch, batch_idx):
+ x, y = batch
+ logits = self(x)
+ loss = F.cross_entropy(logits, y)
+ 
+ # Log metrics
+ preds = torch.argmax(logits, dim=1)
+ self.train_acc(preds, y)
+ self.log('train_loss', loss)
+ self.log('train_acc', self.train_acc, on_step=True, on_epoch=True)
+ 
+ return loss
+ 
+ def validation_step(self, batch, batch_idx):
+ x, y = batch
+ logits = self(x)
+ loss = F.cross_entropy(logits, y)
+ 
+ preds = torch.argmax(logits, dim=1)
+ probs = torch.softmax(logits, dim=1)
+ 
+ self.val_acc(preds, y)
+ self.val_f1(preds, y)
+ self.val_auroc(probs[:, 1], y)
+ 
+ self.log('val_loss', loss)
+ self.log('val_acc', self.val_acc)
+ self.log('val_f1', self.val_f1)
+ self.log('val_auroc', self.val_auroc)
+ 
+ def configure_optimizers(self):
+ return torch.optim.Adam(self.parameters(), lr=0.001)
 
 # Training
 trainer = pl.Trainer(max_epochs=10)
@@ -558,8 +556,8 @@ trainer.fit(model, train_loader, val_loader)
 ```
 Binary Classification?
 ├─ Classes équilibrées?
-│  ├─ Oui → Accuracy
-│  └─ Non → F1, AUC
+│ ├─ Oui → Accuracy
+│ └─ Non → F1, AUC
 ├─ Besoin de probabilités? → AUC
 └─ Rare positives + coûteux? → Precision-Recall
 
@@ -608,14 +606,14 @@ optimizer_metric = 'f1' if imbalanced else 'accuracy'
 ```python
 # MAUVAIS - Normaliser avant split
 scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)  # Fit on all data !
+X_scaled = scaler.fit_transform(X) # Fit on all data !
 X_train, X_test = train_test_split(X_scaled)
 
 # BON - Fit sur train, transform all
 X_train, X_test = train_test_split(X)
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)  # Pas fit !
+X_test_scaled = scaler.transform(X_test) # Pas fit !
 
 # Même pour metrics: ne pas inclure test data dans moyenne
 ```
@@ -644,7 +642,7 @@ model_b_acc = 0.851
 # BON - Calculer confidence intervals
 from scipy import stats
 
-acc_a = [0.85, 0.848, 0.852]  # Résultats de K-fold
+acc_a = [0.85, 0.848, 0.852] # Résultats de K-fold
 acc_b = [0.851, 0.849, 0.853]
 
 ci_a = stats.t.interval(0.95, len(acc_a)-1, loc=np.mean(acc_a), scale=stats.sem(acc_a))
@@ -678,33 +676,33 @@ from torch.utils.tensorboard import SummaryWriter
 writer = SummaryWriter('runs/experiment')
 
 for epoch in range(num_epochs):
-    # Training
-    train_loss = train_one_epoch(...)
-    train_metrics = evaluate_classification(model, train_loader)
-    
-    # Validation
-    val_loss = evaluate_loss(model, val_loader)
-    val_metrics = evaluate_classification(model, val_loader)
-    
-    # Log everything
-    writer.add_scalar('Loss/train', train_loss, epoch)
-    writer.add_scalar('Loss/val', val_loss, epoch)
-    
-    writer.add_scalar('Accuracy/train', train_metrics['accuracy'], epoch)
-    writer.add_scalar('Accuracy/val', val_metrics['accuracy'], epoch)
-    
-    writer.add_scalar('F1/train', train_metrics['f1'], epoch)
-    writer.add_scalar('F1/val', val_metrics['f1'], epoch)
-    
-    writer.add_scalar('AUC/train', train_metrics['auc'], epoch)
-    writer.add_scalar('AUC/val', val_metrics['auc'], epoch)
-    
-    # Confusion matrix
-    cm = confusion_matrix(val_labels, val_preds)
-    writer.add_histogram('CM', cm, epoch)
-    
-    # Learning rate
-    writer.add_scalar('LR', optimizer.param_groups[0]['lr'], epoch)
+ # Training
+ train_loss = train_one_epoch(...)
+ train_metrics = evaluate_classification(model, train_loader)
+ 
+ # Validation
+ val_loss = evaluate_loss(model, val_loader)
+ val_metrics = evaluate_classification(model, val_loader)
+ 
+ # Log everything
+ writer.add_scalar('Loss/train', train_loss, epoch)
+ writer.add_scalar('Loss/val', val_loss, epoch)
+ 
+ writer.add_scalar('Accuracy/train', train_metrics['accuracy'], epoch)
+ writer.add_scalar('Accuracy/val', val_metrics['accuracy'], epoch)
+ 
+ writer.add_scalar('F1/train', train_metrics['f1'], epoch)
+ writer.add_scalar('F1/val', val_metrics['f1'], epoch)
+ 
+ writer.add_scalar('AUC/train', train_metrics['auc'], epoch)
+ writer.add_scalar('AUC/val', val_metrics['auc'], epoch)
+ 
+ # Confusion matrix
+ cm = confusion_matrix(val_labels, val_preds)
+ writer.add_histogram('CM', cm, epoch)
+ 
+ # Learning rate
+ writer.add_scalar('LR', optimizer.param_groups[0]['lr'], epoch)
 
 writer.close()
 # Visualize: tensorboard --logdir=runs

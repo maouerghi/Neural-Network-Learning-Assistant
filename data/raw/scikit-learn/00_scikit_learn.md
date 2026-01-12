@@ -1,5 +1,3 @@
-# Scikit-learn : Classification et Métriques d'Évaluation
-
 ## 1. Classification avec Scikit-learn
 
 ### Modèles de classification disponibles
@@ -50,8 +48,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 
 pipeline = Pipeline([
-    ('scaler', StandardScaler()),
-    ('classifier', RandomForestClassifier(n_estimators=100, random_state=42))
+ ('scaler', StandardScaler()),
+ ('classifier', RandomForestClassifier(n_estimators=100, random_state=42))
 ])
 
 pipeline.fit(X_train, y_train)
@@ -64,10 +62,10 @@ y_pred = pipeline.predict(X_test)
 from sklearn.model_selection import train_test_split
 
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, 
-    test_size=0.2, 
-    random_state=42,
-    stratify=y  # Important pour classes déséquilibrées
+ X, y, 
+ test_size=0.2, 
+ random_state=42,
+ stratify=y # Important pour classes déséquilibrées
 )
 ```
 
@@ -77,9 +75,9 @@ X_train, X_test, y_train, y_test = train_test_split(
 from sklearn.model_selection import cross_val_score
 
 scores = cross_val_score(
-    clf, X_train, y_train, 
-    cv=5,  # 5-fold cross-validation
-    scoring='accuracy'
+ clf, X_train, y_train, 
+ cv=5, # 5-fold cross-validation
+ scoring='accuracy'
 )
 print(f"Accuracy: {scores.mean():.3f} (+/- {scores.std():.3f})")
 ```
@@ -114,7 +112,7 @@ print(f"Precision: {precision:.3f}")
 print(f"Recall: {recall:.3f}")
 ```
 
-**Paramètre `average`** :
+**Paramètre àverage`** :
 - `'binary'` : classification binaire
 - `'micro'` : moyenne globale (tous les cas)
 - `'macro'` : moyenne non pondérée par classe
@@ -165,14 +163,14 @@ print(classification_report(y_test, y_pred, target_names=['Banana', 'Sushi']))
 
 **Résultat typique** :
 ```
-              precision    recall  f1-score   support
+ precision recall f1-score support
 
-      Banana       0.92      0.89      0.90       100
-       Sushi       0.88      0.91      0.90       100
+ Banana 0.92 0.89 0.90 100
+ Sushi 0.88 0.91 0.90 100
 
-    accuracy                           0.90       200
-   macro avg       0.90      0.90      0.90       200
-weighted avg       0.90      0.90      0.90       200
+ accuracy 0.90 200
+ macro avg 0.90 0.90 0.90 200
+weighted avg 0.90 0.90 0.90 200
 ```
 
 ### ROC-AUC (Classification binaire)
@@ -212,7 +210,7 @@ X, y = load_iris(return_X_y=True)
 
 # Division train/test
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y
+ X, y, test_size=0.2, random_state=42, stratify=y
 )
 
 # Prétraitement

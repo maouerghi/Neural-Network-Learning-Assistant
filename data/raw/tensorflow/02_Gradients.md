@@ -1,12 +1,10 @@
-# TensorFlow RAG Dataset - 02: Gradients et Différenciation Automatique
-
 ## Concept Fondamental: GradientTape et Automatic Differentiation
 
 TensorFlow trace automatiquement les opérations sur les tensors pour calculer les gradients sans code manuel. Le mécanisme principal est `tf.GradientTape`.
 
 ### Comment fonctionne GradientTape ?
 
-`tf.GradientTape` enregistre les opérations dans un **contexte** :
+`tf.GradientTapeènregistre les opérations dans un **contexte** :
 
 1. Tu crées un contexte `with tf.GradientTape():`
 2. Toutes les opérations sur les Variables sont tracées
@@ -23,18 +21,18 @@ y = tf.Variable(3.0)
 
 # Enregistrer les opérations
 with tf.GradientTape() as tape:
-    # Forward pass
-    z = x * y           # Opération 1
-    w = z + x           # Opération 2
-    loss = w ** 2       # Loss function
+ # Forward pass
+ z = x * y # Opération 1
+ w = z + x # Opération 2
+ loss = w ** 2 # Loss function
 
 # Backward pass
 # Calculer gradients de loss par rapport à x et y
 dx = tape.gradient(loss, x)
 dy = tape.gradient(loss, y)
 
-print(f"∂loss/∂x = {dx}")  # Résultat numérique
-print(f"∂loss/∂y = {dy}")  # Résultat numérique
+print(f"∂loss/∂x = {dx}") # Résultat numérique
+print(f"∂loss/∂y = {dy}") # Résultat numérique
 
 # Vérification manuelle:
 # loss = w² = (z + x)² = (x*y + x)² = (x*(y+1))²
@@ -49,8 +47,8 @@ x = tf.Variable(2.0)
 y = tf.Variable(3.0)
 
 with tf.GradientTape() as tape:
-    z = x ** 2 + y ** 3
-    loss = z
+ z = x ** 2 + y ** 3
+ loss = z
 
 # Méthode 1: Gradients individuels
 dx = tape.gradient(loss, x)
@@ -61,8 +59,8 @@ x = tf.Variable(2.0)
 y = tf.Variable(3.0)
 
 with tf.GradientTape() as tape:
-    z = x ** 2 + y ** 3
-    loss = z
+ z = x ** 2 + y ** 3
+ loss = z
 
 grads = tape.gradient(loss, [x, y])
 # grads[0] = ∂loss/∂x
@@ -76,18 +74,18 @@ grads = tape.gradient(loss, [x, y])
 x = tf.constant(2.0)
 
 with tf.GradientTape() as tape:
-    y = x ** 2
+ y = x ** 2
 
-gradient = tape.gradient(y, x)  # None ! Constant pas tracée
+gradient = tape.gradient(y, x) # None ! Constant pas tracée
 
 # Pour tracer une Constant, utiliser watch()
 x = tf.constant(2.0)
 
 with tf.GradientTape() as tape:
-    tape.watch(x)  # Déclarer qu'on veut les gradients
-    y = x ** 2
+ tape.watch(x) # Déclarer qu'on veut les gradients
+ y = x ** 2
 
-gradient = tape.gradient(y, x)  # 4.0 ✓
+gradient = tape.gradient(y, x) # 4.0 ✓
 ```
 
 ## Training Loop simple
@@ -96,18 +94,18 @@ gradient = tape.gradient(y, x)  # 4.0 ✓
 import tensorflow as tf
 
 # 1. Données
-X = tf.random.normal((100, 10))  # 100 samples, 10 features
-y = tf.random.normal((100, 1))   # 100 labels
+X = tf.random.normal((100, 10)) # 100 samples, 10 features
+y = tf.random.normal((100, 1)) # 100 labels
 
 # 2. Modèle (juste une régression linéaire pour demo)
 class LinearModel(tf.Module):
-    def __init__(self):
-        super().__init__()
-        self.w = tf.Variable(tf.random.normal((10, 1)))
-        self.b = tf.Variable(tf.zeros((1,)))
-    
-    def __call__(self, x):
-        return x @ self.w + self.b
+ def __init__(self):
+ super().__init__()
+ self.w = tf.Variable(tf.random.normal((10, 1)))
+ self.b = tf.Variable(tf.zeros((1,)))
+ 
+ def __call__(self, x):
+ return x @ self.w + self.b
 
 model = LinearModel()
 
@@ -116,17 +114,17 @@ optimizer = tf.keras.optimizers.SGD(learning_rate=0.01)
 
 # 4. Training loop
 for epoch in range(10):
-    with tf.GradientTape() as tape:
-        # Forward pass
-        y_pred = model(X)
-        loss = tf.reduce_mean((y_pred - y) ** 2)  # MSE
-    
-    # Backward pass - IMPORTANT
-    gradients = tape.gradient(loss, model.trainable_variables)
-    optimizer.apply_gradients(zip(gradients, model.trainable_variables))
-    
-    if (epoch + 1) % 2 == 0:
-        print(f"Epoch {epoch+1}, Loss: {loss.numpy():.4f}")
+ with tf.GradientTape() as tape:
+ # Forward pass
+ y_pred = model(X)
+ loss = tf.reduce_mean((y_pred - y) ** 2) # MSE
+ 
+ # Backward pass - IMPORTANT
+ gradients = tape.gradient(loss, model.trainable_variables)
+ optimizer.apply_gradients(zip(gradients, model.trainable_variables))
+ 
+ if (epoch + 1) % 2 == 0:
+ print(f"Epoch {epoch+1}, Loss: {loss.numpy():.4f}")
 ```
 
 ### Utiliser avec Keras Model (plus simple)
@@ -134,13 +132,13 @@ for epoch in range(10):
 ```python
 # Avec Keras (beaucoup plus simple)
 model = tf.keras.Sequential([
-    tf.keras.layers.Dense(64, activation='relu', input_shape=(10,)),
-    tf.keras.layers.Dense(1)
+ tf.keras.layers.Dense(64, activation='relu', input_shape=(10,)),
+ tf.keras.layers.Dense(1)
 ])
 
 model.compile(
-    optimizer=tf.keras.optimizers.SGD(learning_rate=0.01),
-    loss='mse'
+ optimizer=tf.keras.optimizers.SGD(learning_rate=0.01),
+ loss='mse'
 )
 
 # Training automatique
@@ -155,12 +153,12 @@ history = model.fit(X, y, epochs=10, batch_size=32)
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
-    y = x ** 2
-    # Empêcher gradients de passer plus loin
-    z = tf.stop_gradient(y) + 1
-    loss = z ** 2
+ y = x ** 2
+ # Empêcher gradients de passer plus loin
+ z = tf.stop_gradient(y) + 1
+ loss = z ** 2
 
-gradient = tape.gradient(loss, x)  # None ! Gradient arrêté
+gradient = tape.gradient(loss, x) # None ! Gradient arrêté
 
 # Cas d'usage: Progressive GAN, adversarial examples, RL
 ```
@@ -173,18 +171,18 @@ y = tf.Variable([3.0, 4.0])
 
 # Normalement, tape se ferme après un gradient
 with tf.GradientTape() as tape:
-    z = x ** 2 + y ** 2
-    
+ z = x ** 2 + y ** 2
+ 
 grad_x = tape.gradient(z, x)
-# tape.gradient(z, y)  # Erreur ! Tape détruite
+# tape.gradient(z, y) # Erreur ! Tape détruite
 
 # Avec persistent_tape
 with tf.GradientTape(persistent=True) as tape:
-    z = x ** 2 + y ** 2
-    
+ z = x ** 2 + y ** 2
+ 
 grad_x = tape.gradient(z, x)
-grad_y = tape.gradient(z, y)  # ✓ Fonctionne
-del tape  # Important pour libérer mémoire
+grad_y = tape.gradient(z, y) # ✓ Fonctionne
+del tape # Important pour libérer mémoire
 ```
 
 ### tf.GradientTape() implicite dans training
@@ -194,14 +192,14 @@ del tape  # Important pour libérer mémoire
 # Le tape se détruit automatiquement à la fin du bloc with
 
 for epoch in range(10):
-    for X_batch, y_batch in train_loader:
-        # Nouveau tape pour chaque batch
-        with tf.GradientTape() as tape:
-            y_pred = model(X_batch)
-            loss = criterion(y_pred, y_batch)
-        
-        grads = tape.gradient(loss, model.trainable_variables)
-        optimizer.apply_gradients(zip(grads, model.trainable_variables))
+ for X_batch, y_batch in train_loader:
+ # Nouveau tape pour chaque batch
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch)
+ loss = criterion(y_pred, y_batch)
+ 
+ grads = tape.gradient(loss, model.trainable_variables)
+ optimizer.apply_gradients(zip(grads, model.trainable_variables))
 ```
 
 ## Gradients de second ordre (Hessian)
@@ -210,18 +208,18 @@ for epoch in range(10):
 x = tf.Variable(3.0)
 
 with tf.GradientTape() as tape2:
-    with tf.GradientTape() as tape1:
-        y = x ** 3
-    
-    # Gradient de premier ordre
-    dy_dx = tape1.gradient(y, x)
+ with tf.GradientTape() as tape1:
+ y = x ** 3
+ 
+ # Gradient de premier ordre
+ dy_dx = tape1.gradient(y, x)
 
 # Gradient de second ordre
 d2y_dx2 = tape2.gradient(dy_dx, x)
 
-print(f"y = {y}")           # 27
-print(f"dy/dx = {dy_dx}")   # 27 (3*x²)
-print(f"d²y/dx² = {d2y_dx2}")  # 18 (6*x)
+print(f"y = {y}") # 27
+print(f"dy/dx = {dy_dx}") # 27 (3*x²)
+print(f"d²y/dx² = {d2y_dx2}") # 18 (6*x)
 ```
 
 ## Pièges courants avec Gradients
@@ -233,19 +231,19 @@ print(f"d²y/dx² = {d2y_dx2}")  # 18 (6*x)
 x = tf.constant([2.0, 3.0])
 
 with tf.GradientTape() as tape:
-    y = x ** 2
-    loss = tf.reduce_sum(y)
+ y = x ** 2
+ loss = tf.reduce_sum(y)
 
-gradient = tape.gradient(loss, x)  # None !
+gradient = tape.gradient(loss, x) # None !
 
 # BON - Utiliser Variable
 x = tf.Variable([2.0, 3.0])
 
 with tf.GradientTape() as tape:
-    y = x ** 2
-    loss = tf.reduce_sum(y)
+ y = x ** 2
+ loss = tf.reduce_sum(y)
 
-gradient = tape.gradient(loss, x)  # [4. 6.] ✓
+gradient = tape.gradient(loss, x) # [4. 6.] ✓
 ```
 
 ### 2. Oublier tape.gradient()
@@ -255,7 +253,7 @@ gradient = tape.gradient(loss, x)  # [4. 6.] ✓
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
-    loss = x ** 2
+ loss = x ** 2
 
 # Gradients jamais appliqués !
 optimizer.apply_gradients(zip([], []))
@@ -264,7 +262,7 @@ optimizer.apply_gradients(zip([], []))
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
-    loss = x ** 2
+ loss = x ** 2
 
 grads = tape.gradient(loss, [x])
 optimizer.apply_gradients(zip(grads, [x]))
@@ -277,12 +275,12 @@ optimizer.apply_gradients(zip(grads, [x]))
 tape = tf.GradientTape()
 x = tf.Variable(2.0)
 y = x ** 2
-tape.gradient(y, x)  # Erreur ! Tape pas activée
+tape.gradient(y, x) # Erreur ! Tape pas activée
 
 # BON
 with tf.GradientTape() as tape:
-    y = x ** 2
-    gradient = tape.gradient(y, x)  # Dedans le bloc
+ y = x ** 2
+ gradient = tape.gradient(y, x) # Dedans le bloc
 ```
 
 ### 4. Modification de Variables pendant gradient
@@ -292,21 +290,21 @@ with tf.GradientTape() as tape:
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
-    y = x ** 2
-    x.assign(3.0)  # Modification !
-    z = x ** 2
-    loss = y + z
+ y = x ** 2
+ x.assign(3.0) # Modification !
+ z = x ** 2
+ loss = y + z
 
-gradient = tape.gradient(loss, x)  # Résultat imprévisible
+gradient = tape.gradient(loss, x) # Résultat imprévisible
 
 # BON - Pas de modification pendant tape
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
-    y = x ** 2
-    z = y + 1
+ y = x ** 2
+ z = y + 1
 
-gradient = tape.gradient(z, x)  # 4.0
+gradient = tape.gradient(z, x) # 4.0
 ```
 
 ## Cas avancé: Gradients personnalisés
@@ -314,19 +312,19 @@ gradient = tape.gradient(z, x)  # 4.0
 ```python
 @tf.custom_gradient
 def my_square(x):
-    """Custom gradient pour x²"""
-    def grad(dy):
-        return dy * 2 * x
-    
-    return x ** 2, grad
+ """Custom gradient pour x²"""
+ def grad(dy):
+ return dy * 2 * x
+ 
+ return x ** 2, grad
 
 x = tf.Variable(3.0)
 
 with tf.GradientTape() as tape:
-    y = my_square(x)
+ y = my_square(x)
 
-gradient = tape.gradient(y, x)  # Utilise custom grad
-print(gradient)  # 6.0 (2*3)
+gradient = tape.gradient(y, x) # Utilise custom grad
+print(gradient) # 6.0 (2*3)
 ```
 
 ## Pattern fondamental
@@ -338,21 +336,21 @@ optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)
 
 # 2. Training loop
 for epoch in range(num_epochs):
-    for X_batch, y_batch in train_loader:
-        
-        # 3. Forward + Backward
-        with tf.GradientTape() as tape:
-            y_pred = model(X_batch, training=True)
-            loss = criterion(y_batch, y_pred)
-        
-        # 4. Compute gradients
-        gradients = tape.gradient(loss, model.trainable_variables)
-        
-        # 5. Apply gradients
-        optimizer.apply_gradients(zip(gradients, model.trainable_variables))
-        
-        # 6. Optional: Gradient clipping
-        # gradients = [tf.clip_by_norm(g, 1.0) for g in gradients]
+ for X_batch, y_batch in train_loader:
+ 
+ # 3. Forward + Backward
+ with tf.GradientTape() as tape:
+ y_pred = model(X_batch, training=True)
+ loss = criterion(y_batch, y_pred)
+ 
+ # 4. Compute gradients
+ gradients = tape.gradient(loss, model.trainable_variables)
+ 
+ # 5. Apply gradients
+ optimizer.apply_gradients(zip(gradients, model.trainable_variables))
+ 
+ # 6. Optional: Gradient clipping
+ # gradients = [tf.clip_by_norm(g, 1.0) for g in gradients]
 ```
 
 C'est ce pattern que tu répèteras dans 99% de tes trainings TensorFlow.
@@ -363,8 +361,8 @@ C'est ce pattern que tu répèteras dans 99% de tes trainings TensorFlow.
 |---------|-----------|
 | `requires_grad=True` | `tf.Variable` |
 | `backward()` | `tape.gradient()` |
-| `optimizer.zero_grad()` | Automatique |
-| `optimizer.step()` | `optimizer.apply_gradients()` |
+| òptimizer.zero_grad()` | Automatique |
+| òptimizer.step()` | òptimizer.apply_gradients()` |
 | Graphe dynamique | Eager par défaut (graphe optionnel) |
 
 TensorFlow 2.x est plus simple pour beaucoup de cas avec Keras, mais moins flexible pour recherche.

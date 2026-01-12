@@ -1,17 +1,3 @@
-# CodeCarbon : Mesurer l'Impact Énergétique
-
-## 1. Installation et Configuration
-
-### Installation
-```bash
-pip install codecarbon
-```
-
-### Import basique
-```python
-from codecarbon import EmissionsTracker
-```
-
 ## 2. Tracker Simple : Mesurer une tâche spécifique
 
 ### Utilisation basique avec context manager
@@ -20,9 +6,9 @@ from codecarbon import EmissionsTracker
 
 # Mesurer une tâche spécifique
 with EmissionsTracker() as tracker:
-    # Votre code ici (entraînement, inférence, etc.)
-    model.fit(X_train, y_train)
-    predictions = model.predict(X_test)
+ # Votre code ici (entraînement, inférence, etc.)
+ model.fit(X_train, y_train)
+ predictions = model.predict(X_test)
 
 emissions = tracker.stop()
 print(f"Émissions CO2 : {emissions:.6f} kg")
@@ -37,7 +23,7 @@ tracker.start()
 
 # Votre code ici
 for epoch in range(10):
-    model.fit(X_batch, y_batch)
+ model.fit(X_batch, y_batch)
 
 emissions = tracker.stop()
 print(f"Émissions CO2 : {emissions:.6f} kg")
@@ -50,12 +36,12 @@ print(f"Émissions CO2 : {emissions:.6f} kg")
 from codecarbon import EmissionsTracker
 
 tracker = EmissionsTracker(
-    country_iso_code="FR",          # Code pays (FR pour France)
-    region="Auvergne-Rhône-Alpes",  # Région (optionnel)
-    log_level="INFO",                # Niveau de log
-    measure_power_secs=5,            # Mesurer la puissance tous les 5 secondes
-    tracking_mode="machine",         # Mode : machine ou online
-    save_file_path="emissions.csv"   # Sauvegarder les résultats
+ country_iso_code="FR", # Code pays (FR pour France)
+ region="Auvergne-Rhône-Alpes", # Région (optionnel)
+ log_level="INFO", # Niveau de log
+ measure_power_secs=5, # Mesurer la puissance tous les 5 secondes
+ tracking_mode="machine", # Mode : machine ou online
+ save_file_path="emissions.csv" # Sauvegarder les résultats
 )
 
 tracker.start()
@@ -76,25 +62,25 @@ import tensorflow as tf
 
 # Créer un callback personnalisé
 class CarbonCallback(tf.keras.callbacks.Callback):
-    def __init__(self):
-        super().__init__()
-        self.tracker = EmissionsTracker(country_iso_code="FR")
-    
-    def on_train_begin(self, logs=None):
-        self.tracker.start()
-    
-    def on_train_end(self, logs=None):
-        self.emissions = self.tracker.stop()
-        print(f"Émissions totales : {self.emissions:.6f} kg CO2")
+ def __init__(self):
+ super().__init__()
+ self.tracker = EmissionsTracker(country_iso_code="FR")
+ 
+ def on_train_begin(self, logs=None):
+ self.tracker.start()
+ 
+ def on_train_end(self, logs=None):
+ self.emissions = self.tracker.stop()
+ print(f"Émissions totales : {self.emissions:.6f} kg CO2")
 
 # Utilisation
 tracker = CarbonCallback()
 model.fit(
-    X_train, y_train,
-    epochs=10,
-    batch_size=32,
-    callbacks=[tracker],
-    verbose=1
+ X_train, y_train,
+ epochs=10,
+ batch_size=32,
+ callbacks=[tracker],
+ verbose=1
 )
 ```
 
@@ -107,11 +93,11 @@ tracker.start()
 
 # Entraînement
 history = model.fit(
-    X_train, y_train,
-    epochs=10,
-    batch_size=32,
-    validation_split=0.2,
-    verbose=1
+ X_train, y_train,
+ epochs=10,
+ batch_size=32,
+ validation_split=0.2,
+ verbose=1
 )
 
 training_emissions = tracker.stop()
@@ -136,12 +122,12 @@ tracker.start()
 
 # Boucle d'entraînement PyTorch
 for epoch in range(num_epochs):
-    for batch_idx, (data, target) in enumerate(train_loader):
-        optimizer.zero_grad()
-        output = model(data)
-        loss = criterion(output, target)
-        loss.backward()
-        optimizer.step()
+ for batch_idx, (data, target) in enumerate(train_loader):
+ optimizer.zero_grad()
+ output = model(data)
+ loss = criterion(output, target)
+ loss.backward()
+ optimizer.step()
 
 training_emissions = tracker.stop()
 print(f"Émissions : {training_emissions:.6f} kg CO2")
@@ -170,9 +156,9 @@ accuracy_cnn = accuracy_score(y_test, y_pred_cnn.argmax(axis=1))
 f1_cnn = f1_score(y_test, y_pred_cnn.argmax(axis=1), average='weighted')
 
 results['CNN'] = {
-    'emissions': emissions_cnn,
-    'accuracy': accuracy_cnn,
-    'f1_score': f1_cnn
+ 'emissions': emissions_cnn,
+ 'accuracy': accuracy_cnn,
+ 'f1_score': f1_cnn
 }
 
 # Approche 2 : Transfer Learning
@@ -190,18 +176,18 @@ accuracy_transfer = accuracy_score(y_test, y_pred_transfer.argmax(axis=1))
 f1_transfer = f1_score(y_test, y_pred_transfer.argmax(axis=1), average='weighted')
 
 results['Transfer Learning'] = {
-    'emissions': emissions_transfer,
-    'accuracy': accuracy_transfer,
-    'f1_score': f1_transfer
+ 'emissions': emissions_transfer,
+ 'accuracy': accuracy_transfer,
+ 'f1_score': f1_transfer
 }
 
 # Afficher les résultats
 print("\n=== COMPARAISON ===")
 for model_name, metrics in results.items():
-    print(f"\n{model_name}:")
-    print(f"  Émissions : {metrics['emissions']:.6f} kg CO2")
-    print(f"  Accuracy : {metrics['accuracy']:.3f}")
-    print(f"  F1-Score : {metrics['f1_score']:.3f}")
+ print(f"\n{model_name}:")
+ print(f" Émissions : {metrics['emissions']:.6f} kg CO2")
+ print(f" Accuracy : {metrics['accuracy']:.3f}")
+ print(f" F1-Score : {metrics['f1_score']:.3f}")
 ```
 
 ## 7. Visualiser les résultats
@@ -213,10 +199,10 @@ import pandas as pd
 
 # Préparer les données
 data = {
-    'Model': ['CNN', 'Transfer Learning', 'MLP'],
-    'Emissions (kg CO2)': [0.0045, 0.0012, 0.0008],
-    'Accuracy': [0.87, 0.92, 0.78],
-    'F1-Score': [0.86, 0.91, 0.77]
+ 'Model': ['CNN', 'Transfer Learning', 'MLP'],
+ 'Emissions (kg CO2)': [0.0045, 0.0012, 0.0008],
+ 'Accuracy': [0.87, 0.92, 0.78],
+ 'F1-Score': [0.86, 0.91, 0.77]
 }
 df = pd.DataFrame(data)
 
@@ -247,14 +233,14 @@ import pandas as pd
 
 # Créer un DataFrame avec tous les résultats
 results_df = pd.DataFrame({
-    'Model': list(results.keys()),
-    'Emissions (kg CO2)': [results[m]['emissions'] for m in results],
-    'Accuracy': [results[m]['accuracy'] for m in results],
-    'F1-Score': [results[m]['f1_score'] for m in results],
-    'Performance/Emissions': [
-        results[m]['accuracy'] / results[m]['emissions'] 
-        for m in results
-    ]
+ 'Model': list(results.keys()),
+ 'Emissions (kg CO2)': [results[m]['emissions'] for m in results],
+ 'Accuracy': [results[m]['accuracy'] for m in results],
+ 'F1-Score': [results[m]['f1_score'] for m in results],
+ 'Performance/Emissions': [
+ results[m]['accuracy'] / results[m]['emissions'] 
+ for m in results
+ ]
 })
 
 print(results_df.to_string(index=False))
@@ -268,41 +254,41 @@ from codecarbon import EmissionsTracker
 import time
 
 class PipelineAnalyzer:
-    def __init__(self, country="FR"):
-        self.country = country
-        self.results = {}
-    
-    def track_phase(self, phase_name, func, *args, **kwargs):
-        """Mesurer une phase du pipeline"""
-        print(f"\n--- {phase_name} ---")
-        tracker = EmissionsTracker(country_iso_code=self.country)
-        
-        start_time = time.time()
-        tracker.start()
-        
-        result = func(*args, **kwargs)
-        
-        emissions = tracker.stop()
-        elapsed_time = time.time() - start_time
-        
-        self.results[phase_name] = {
-            'emissions': emissions,
-            'time': elapsed_time,
-            'result': result
-        }
-        
-        print(f"Émissions : {emissions:.6f} kg CO2")
-        print(f"Temps : {elapsed_time:.2f}s")
-        
-        return result
-    
-    def summary(self):
-        """Afficher un résumé"""
-        total_emissions = sum(r['emissions'] for r in self.results.values())
-        print(f"\n=== RÉSUMÉ GLOBAL ===")
-        print(f"Émissions totales : {total_emissions:.6f} kg CO2")
-        for phase, data in self.results.items():
-            print(f"{phase}: {data['emissions']:.6f} kg CO2 ({data['emissions']/total_emissions*100:.1f}%)")
+ def __init__(self, country="FR"):
+ self.country = country
+ self.results = {}
+ 
+ def track_phase(self, phase_name, func, *args, **kwargs):
+ """Mesurer une phase du pipeline"""
+ print(f"\n--- {phase_name} ---")
+ tracker = EmissionsTracker(country_iso_code=self.country)
+ 
+ start_time = time.time()
+ tracker.start()
+ 
+ result = func(*args, **kwargs)
+ 
+ emissions = tracker.stop()
+ elapsed_time = time.time() - start_time
+ 
+ self.results[phase_name] = {
+ 'emissions': emissions,
+ 'time': elapsed_time,
+ 'result': result
+ }
+ 
+ print(f"Émissions : {emissions:.6f} kg CO2")
+ print(f"Temps : {elapsed_time:.2f}s")
+ 
+ return result
+ 
+ def summary(self):
+ """Afficher un résumé"""
+ total_emissions = sum(r['emissions'] for r in self.results.values())
+ print(f"\n=== RÉSUMÉ GLOBAL ===")
+ print(f"Émissions totales : {total_emissions:.6f} kg CO2")
+ for phase, data in self.results.items():
+ print(f"{phase}: {data['emissions']:.6f} kg CO2 ({data['emissions']/total_emissions*100:.1f}%)")
 
 # Utilisation
 analyzer = PipelineAnalyzer(country="FR")
@@ -327,20 +313,20 @@ analyzer.summary()
 
 ```python
 def convert_emissions(kg_co2):
-    """Convertir les émissions en équivalents compréhensibles"""
-    conversions = {
-        'km en voiture': kg_co2 / 0.2,              # ~200g CO2 par km
-        'km en avion': kg_co2 / 0.285,              # ~285g CO2 par km
-        'arbres à planter': kg_co2 / 20,            # 1 arbre = 20kg CO2/an
-        'minutes de Netflix': kg_co2 / 0.000036,    # ~0.036g CO2 par minute
-    }
-    return conversions
+ """Convertir les émissions en équivalents compréhensibles"""
+ conversions = {
+ 'km en voiture': kg_co2 / 0.2, # ~200g CO2 par km
+ 'km en avion': kg_co2 / 0.285, # ~285g CO2 par km
+ 'arbres à planter': kg_co2 / 20, # 1 arbre = 20kg CO2/an
+ 'minutes de Netflix': kg_co2 / 0.000036, # ~0.036g CO2 par minute
+ }
+ return conversions
 
-emissions = 0.0045  # kg CO2
+emissions = 0.0045 # kg CO2
 print(f"Émissions : {emissions:.6f} kg CO2")
 print(f"Équivalent à :")
 for activity, value in convert_emissions(emissions).items():
-    print(f"  - {value:.0f} {activity}")
+ print(f" - {value:.0f} {activity}")
 ```
 
 ## 10. Bonnes pratiques
