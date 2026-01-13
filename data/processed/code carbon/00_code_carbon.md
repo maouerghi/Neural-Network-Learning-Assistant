@@ -1,7 +1,7 @@
 ## 2. Tracker Simple : Mesurer une tâche spécifique
 
 ### Utilisation basique avec context manager
-```python
+``` python
 from codecarbon import EmissionsTracker
 
 # Mesurer une tâche spécifique
@@ -15,7 +15,7 @@ print(f"Émissions CO2 : {emissions:.6f} kg")
 ```
 
 ### Utilisation manuelle
-```python
+``` python
 from codecarbon import EmissionsTracker
 
 tracker = EmissionsTracker()
@@ -32,7 +32,7 @@ print(f"Émissions CO2 : {emissions:.6f} kg")
 ## 3. Tracker avancé : Configuration détaillée
 
 ### Paramètres importants
-```python
+``` python
 from codecarbon import EmissionsTracker
 
 tracker = EmissionsTracker(
@@ -50,13 +50,13 @@ tracker.stop()
 ```
 
 ### Modes de suivi
-- **`tracking_mode="machine"`** : Utilise la consommation locale (recommandé)
-- **`tracking_mode="online"`** : Envoie les données à CodeCarbon Cloud
+- **` tracking_mode="machine"`** : Utilise la consommation locale (recommandé)
+- **` tracking_mode="online"`** : Envoie les données à CodeCarbon Cloud
 
 ## 4. Tracker pour Deep Learning avec TensorFlow
 
 ### Intégration avec callback TensorFlow
-```python
+``` python
 from codecarbon import EmissionsTracker
 import tensorflow as tf
 
@@ -85,7 +85,7 @@ model.fit(
 ```
 
 ### Alternative : Wrapper manuel
-```python
+``` python
 from codecarbon import EmissionsTracker
 
 tracker = EmissionsTracker(country_iso_code="FR")
@@ -113,7 +113,7 @@ print(f"Émissions d'inférence : {inference_emissions:.6f} kg CO2")
 ## 5. Tracker pour PyTorch
 
 ### Intégration simple
-```python
+``` python
 from codecarbon import EmissionsTracker
 import torch
 
@@ -136,7 +136,7 @@ print(f"Émissions : {training_emissions:.6f} kg CO2")
 ## 6. Comparer plusieurs approches
 
 ### Exemple : CNN vs Transfer Learning
-```python
+``` python
 from codecarbon import EmissionsTracker
 from sklearn.metrics import accuracy_score, f1_score
 
@@ -190,66 +190,9 @@ for model_name, metrics in results.items():
  print(f" F1-Score : {metrics['f1_score']:.3f}")
 ```
 
-## 7. Visualiser les résultats
-
-### Créer des graphiques comparatifs
-```python
-import matplotlib.pyplot as plt
-import pandas as pd
-
-# Préparer les données
-data = {
- 'Model': ['CNN', 'Transfer Learning', 'MLP'],
- 'Emissions (kg CO2)': [0.0045, 0.0012, 0.0008],
- 'Accuracy': [0.87, 0.92, 0.78],
- 'F1-Score': [0.86, 0.91, 0.77]
-}
-df = pd.DataFrame(data)
-
-# Graphique : Émissions vs Accuracy
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
-
-# Émissions
-ax1.bar(df['Model'], df['Emissions (kg CO2)'], color=['blue', 'green', 'red'])
-ax1.set_ylabel('Émissions (kg CO2)', fontsize=12)
-ax1.set_title('Impact Énergétique par Modèle', fontsize=14)
-ax1.grid(axis='y', alpha=0.3)
-
-# Accuracy
-ax2.bar(df['Model'], df['Accuracy'], color=['blue', 'green', 'red'])
-ax2.set_ylabel('Accuracy', fontsize=12)
-ax2.set_title('Performance par Modèle', fontsize=14)
-ax2.set_ylim([0.7, 1.0])
-ax2.grid(axis='y', alpha=0.3)
-
-plt.tight_layout()
-plt.savefig('comparison.png', dpi=300)
-plt.show()
-```
-
-### Tableau récapitulatif
-```python
-import pandas as pd
-
-# Créer un DataFrame avec tous les résultats
-results_df = pd.DataFrame({
- 'Model': list(results.keys()),
- 'Emissions (kg CO2)': [results[m]['emissions'] for m in results],
- 'Accuracy': [results[m]['accuracy'] for m in results],
- 'F1-Score': [results[m]['f1_score'] for m in results],
- 'Performance/Emissions': [
- results[m]['accuracy'] / results[m]['emissions'] 
- for m in results
- ]
-})
-
-print(results_df.to_string(index=False))
-results_df.to_csv('results_summary.csv', index=False)
-```
-
 ## 8. Exemple complet : Mesurer tout le pipeline
 
-```python
+``` python
 from codecarbon import EmissionsTracker
 import time
 
@@ -311,7 +254,7 @@ analyzer.summary()
 
 ## 9. Conversion en équivalents compréhensibles
 
-```python
+``` python
 def convert_emissions(kg_co2):
  """Convertir les émissions en équivalents compréhensibles"""
  conversions = {

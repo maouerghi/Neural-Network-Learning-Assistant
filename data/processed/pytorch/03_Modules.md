@@ -1,6 +1,6 @@
 ## Concept Fondamental: nn.Module
 
-`nn.Moduleèst la classe de base pour tous les modèles PyTorch. Elle gère automatiquement :
+` nn.Moduleèst la classe de base pour tous les modèles PyTorch. Elle gère automatiquement :
 - Les paramètres entraînables
 - L'état du modèle (training vs evaluation)
 - Le mouvement vers GPU/CPU
@@ -8,7 +8,7 @@
 
 ### Structure d'un Module simple
 
-```python
+``` python
 import torch
 import torch.nn as nn
 
@@ -37,16 +37,16 @@ print(output.shape) # torch.Size([32, 2])
 
 ### Points clés
 
-1. **`super().__init__()`** - Initialise la classe parent
-2. **`self.couches`** - Les couches sont des attributs de la classe
-3. **`forward()`** - Définit comment les données circulent
-4. **Appel** - `model(x)àppelle automatiquement `forward(x)`
+1. **` super().__init__()`** - Initialise la classe parent
+2. **` self.couches`** - Les couches sont des attributs de la classe
+3. **` forward()`** - Définit comment les données circulent
+4. **Appel** - ` model(x)àppelle automatiquement ` forward(x)`
 
 ## Couches courantes (nn.*)
 
 ### Couches linéaires
 
-```python
+``` python
 # Affine/Linear
 fc = nn.Linear(in_features=10, out_features=20)
 # Input: (batch, 10) → Output: (batch, 20)
@@ -62,7 +62,7 @@ y = lazy_fc(x) # In_features déduit = 10
 
 ### Activations
 
-```python
+``` python
 # ReLU
 relu = nn.ReLU()
 # Variantes: LeakyReLU, ELU, GELU, etc.
@@ -85,7 +85,7 @@ silu = nn.SiLU()
 
 ### Dropout pour régularisation
 
-```python
+``` python
 # Dropout classique
 dropout = nn.Dropout(p=0.5) # 50% des neurones désactivés
 # Important: Désactivé automatiquement en eval mode
@@ -112,7 +112,7 @@ class Net(nn.Module):
 
 ### Batch Normalization
 
-```python
+``` python
 # Pour couches fully-connected
 bn1d = nn.BatchNorm1d(num_features=64)
 
@@ -140,7 +140,7 @@ class Net(nn.Module):
 
 ## Modèles Plus Complexes: Réseau Résiduel (ResNet style)
 
-```python
+``` python
 class ResidualBlock(nn.Module):
  def __init__(self, in_channels, out_channels, stride=1):
  super().__init__()
@@ -184,7 +184,7 @@ print(y.shape) # torch.Size([4, 64, 32, 32])
 
 ## Training vs Evaluation Mode
 
-```python
+``` python
 model = nn.Linear(10, 5)
 dropout = nn.Dropout(0.5)
 bn = nn.BatchNorm1d(5)
@@ -208,7 +208,7 @@ with torch.no_grad():
 
 ### Pourquoi c'est important
 
-```python
+``` python
 # MAUVAIS - Gradients calculés en eval mode
 model.eval()
 x = torch.randn(32, 10, requires_grad=True)
@@ -230,7 +230,7 @@ with torch.no_grad():
 
 ## Sequential pour modèles simples
 
-```python
+``` python
 # Au lieu d'une classe complète
 model = nn.Sequential(
  nn.Linear(10, 64),
@@ -245,13 +245,11 @@ model = nn.Sequential(
 
 x = torch.randn(32, 10)
 y = model(x)
-```
-
-Limitation: Difficile pour architectures complexes ou avec branchements.
+``` Limitation: Difficile pour architectures complexes ou avec branchements.
 
 ## Gestion des paramètres
 
-```python
+``` python
 model = nn.Sequential(
  nn.Linear(10, 64),
  nn.ReLU(),
@@ -277,7 +275,7 @@ for param in model[0].parameters(): # Couche 0
 
 ## Sauvegarde et Chargement
 
-```python
+``` python
 model = SimpleNet(10, 64, 2)
 
 # Sauvegarder state_dict (recommandé)
@@ -301,7 +299,7 @@ with torch.no_grad():
 
 ### 1. Oublier de changer en eval mode
 
-```python
+``` python
 # MAUVAIS
 predictions = model(test_data)
 
@@ -313,7 +311,7 @@ with torch.no_grad():
 
 ### 2. Paramètres non enregistrés
 
-```python
+``` python
 # MAUVAIS - self.weight ne sera pas dans parameters()
 class BadNet(nn.Module):
  def __init__(self):
@@ -335,7 +333,7 @@ class GoodNet(nn.Module):
 
 ### 3. Dataparallel avec batch norm
 
-```python
+``` python
 # Multi-GPU training avec batch norm
 model = nn.DataParallel(model)
 

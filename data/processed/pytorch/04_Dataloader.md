@@ -1,96 +1,6 @@
-## Dataset et DataLoader
-
-PyTorch sépare la logique de chargement données et le batching. C'est crucial pour scalabilité.
-
-### Créer un Dataset personnalisé
-
-```python
-import torch
-from torch.utils.data import Dataset, DataLoader
-import numpy as np
-
-class CustomDataset(Dataset):
- def __init__(self, X, y, transform=None):
- self.X = X # Features
- self.y = y # Labels
- self.transform = transform
- 
- def __len__(self):
- """Nombre total d'exemples"""
- return len(self.X)
- 
- def __getitem__(self, idx):
- """Retourner 1 exemple à l'index idx"""
- x = self.X[idx]
- y = self.y[idx]
- 
- if self.transform:
- x = self.transform(x)
- 
- return x, y
-
-# Utilisation
-X = np.random.randn(1000, 10)
-y = np.random.randint(0, 2, 1000)
-
-dataset = CustomDataset(X, y)
-print(len(dataset)) # 1000
-sample_x, sample_y = dataset[0]
-print(sample_x.shape, sample_y)
-```
-
-### DataLoader: Batching et Shuffling
-
-```python
-from torch.utils.data import DataLoader
-
-dataset = CustomDataset(X, y)
-
-# Créer un dataloader
-dataloader = DataLoader(
- dataset,
- batch_size=32,
- shuffle=True, # Mélanger les données
- num_workers=4, # Charger en parallèle
- pin_memory=True # Pour GPU (CPU → GPU plus rapide)
-)
-
-# Itérer sur les batches
-for batch_idx, (X_batch, y_batch) in enumerate(dataloader):
- print(f"Batch {batch_idx}: X shape {X_batch.shape}, y shape {y_batch.shape}")
- # X_batch shape torch.Size([32, 10])
- # y_batch shape torch.Size([32])
- 
- # Forward pass...
- if batch_idx == 2:
- break
-```
-
-### Paramètres clés du DataLoader
-
-```python
-DataLoader(
- dataset,
- batch_size=32, # Nombre d'exemples par batch
- shuffle=True, # Mélanger au début de chaque epoch (important!)
- num_workers=4, # Processus pour data loading parallèle
- pin_memory=True, # Utile pour GPU, ralentit CPU
- drop_last=False, # Drop dernier batch incomplet?
- persistent_workers=True, # Garder workers actifs (plus rapide)
-)
-
-# Cas spécial: Validation data (jamais shuffle)
-val_dataloader = DataLoader(
- val_dataset,
- batch_size=64,
- shuffle=False, # Pas de shuffle !
- num_workers=4
-)
-```
-
 ## Datasets intégrés PyTorch
 
-```python
+``` python
 import torchvision
 from torchvision import transforms
 
@@ -132,7 +42,7 @@ train_loader = DataLoader(mnist_train, batch_size=64, shuffle=True)
 
 ### Transformations pour images
 
-```python
+``` python
 from torchvision import transforms
 
 # Data augmentation pour training
@@ -160,7 +70,7 @@ val_transform = transforms.Compose([
 
 ### Custom transforms
 
-```python
+``` python
 class RandomNoise:
  """Ajouter du bruit gaussien"""
  def __init__(self, std=0.1):
@@ -190,7 +100,7 @@ transform = transforms.Compose([
 
 ## Train/Val/Test Split
 
-```python
+``` python
 from torch.utils.data import random_split
 
 # Dataset complet
@@ -214,7 +124,7 @@ test_loader = DataLoader(test_dataset, batch_size=64, shuffle=False)
 
 ## Training Loop Complète avec DataLoaders
 
-```python
+``` python
 import torch
 import torch.nn as nn
 from torch.optim import Adam
@@ -266,7 +176,7 @@ print(f"Validation Accuracy: {accuracy:.4f}")
 
 ### Weighted Random Sampler (classes déséquilibrées)
 
-```python
+``` python
 from torch.utils.data import WeightedRandomSampler
 
 # Calculer poids (inverse de fréquence de classe)
@@ -289,7 +199,7 @@ balanced_loader = DataLoader(
 
 ### Sequential Sampler (pas de mélange)
 
-```python
+``` python
 from torch.utils.data import SequentialSampler
 
 sequential_loader = DataLoader(
@@ -301,7 +211,7 @@ sequential_loader = DataLoader(
 
 ## Collate Function (batching custom)
 
-```python
+``` python
 def custom_collate_fn(batch):
  """
  Personnaliser comment les exemples sont combinés en batch
@@ -332,7 +242,7 @@ loader = DataLoader(
 
 ## Performance Tips
 
-```python
+``` python
 # 1. DataLoader efficace
 dataloader = DataLoader(
  dataset,
@@ -358,7 +268,7 @@ torch.save(processed_data, 'data.pt')
 
 ### 1. shuffle=True en validation
 
-```python
+``` python
 # MAUVAIS
 val_loader = DataLoader(val_dataset, shuffle=True)
 
@@ -368,7 +278,7 @@ val_loader = DataLoader(val_dataset, shuffle=False)
 
 ### 2. num_workers trop grand
 
-```python
+``` python
 # Si num_workers > CPU cores, ralentit
 # Bonne pratique
 loader = DataLoader(dataset, num_workers=min(4, num_cpus))
@@ -376,7 +286,7 @@ loader = DataLoader(dataset, num_workers=min(4, num_cpus))
 
 ### 3. Oublier de converter en tensor
 
-```python
+``` python
 class BadDataset(Dataset):
  def __getitem__(self, idx):
  return self.X[idx], self.y[idx] # Retourne numpy !

@@ -1,10 +1,10 @@
 ## Datasets et Data Pipelines
 
-TensorFlow utilise `tf.data.Dataset` pour les pipelines de chargement de données. C'est plus performant et flexible que les boucles basiques.
+TensorFlow utilise ` tf.data.Dataset` pour les pipelines de chargement de données. C'est plus performant et flexible que les boucles basiques.
 
 ### Créer un Dataset personnalisé
 
-```python
+``` python
 import tensorflow as tf
 import numpy as np
 
@@ -41,7 +41,7 @@ print(len(dataset)) # 1000 itérations
 
 ### Pipeline: Batching, Shuffling, Preprocessing
 
-```python
+``` python
 # Créer dataset de base
 dataset = tf.data.Dataset.from_tensor_slices((X, y))
 
@@ -63,7 +63,7 @@ for X_batch, y_batch in dataset:
 
 ### Paramètres clés du Pipeline
 
-```python
+``` python
 # Ensemble, voici le pattern complet
 dataset = tf.data.Dataset.from_tensor_slices((X_train, y_train))
 
@@ -94,7 +94,7 @@ dataset = (dataset
 
 ## Datasets intégrés TensorFlow
 
-```python
+``` python
 from tensorflow import keras
 
 # MNIST
@@ -118,7 +118,7 @@ train_dataset = (train_dataset
 
 ### Transformations de base
 
-```python
+``` python
 # Utiliser map() pour appliquer des transformations
 def preprocess(x, y):
  # Normaliser images [0, 255] → [0, 1]
@@ -147,7 +147,7 @@ train_dataset = train_dataset.map(
 
 ### Data Augmentation pour images
 
-```python
+``` python
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 # Option 1: ImageDataGenerator (legacy mais simple)
@@ -182,7 +182,7 @@ augmented_images = data_augmentation(images, training=True)
 
 ### Normalisation Custom
 
-```python
+``` python
 # Calculer mean/std du dataset
 def compute_statistics(dataset):
  """Calculer mean et std du dataset complet"""
@@ -217,7 +217,7 @@ train_dataset = train_dataset.map(normalize)
 
 ## Train/Val/Test Split
 
-```python
+``` python
 # À partir d'arrays
 X = np.random.randn(1000, 10)
 y = np.random.randint(0, 2, 1000)
@@ -244,7 +244,7 @@ test_dataset = test_dataset.batch(64).prefetch(tf.data.AUTOTUNE)
 
 ## Training Loop Complète avec tf.data
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 
@@ -307,7 +307,7 @@ for epoch in range(10):
 
 ## @tf.function pour Performance
 
-```python
+``` python
 # Sans @tf.function - Exécution eager (lent)
 def train_step(X, y):
  with tf.GradientTape() as tape:
@@ -339,7 +339,7 @@ for X, y in train_dataset:
 
 ### Cache
 
-```python
+``` python
 # Cacher le dataset en RAM (si possible)
 dataset = (dataset
  .shuffle(1000)
@@ -354,7 +354,7 @@ dataset = dataset.cache('cache.tf')
 
 ### Repeat et Cycle
 
-```python
+``` python
 # Répéter le dataset N fois
 dataset = dataset.repeat(num_epochs)
 
@@ -369,7 +369,7 @@ for step, (X, y) in enumerate(dataset):
 
 ### Take et Skip
 
-```python
+``` python
 # Prendre les 100 premiers exemples
 small_dataset = dataset.take(100)
 
@@ -382,7 +382,7 @@ small_train = train_dataset.take(10) # Prendre 10 batches
 
 ## Performance Tips
 
-```python
+``` python
 # 1. Pipeline optimal
 dataset = (dataset
  .shuffle(buffer_size=10000) # Buffer assez grand
@@ -415,7 +415,7 @@ dataset = dataset.interleave(
 
 ### 1. Shuffle en validation
 
-```python
+``` python
 # MAUVAIS
 val_dataset = val_dataset.shuffle(1000)
 
@@ -425,7 +425,7 @@ val_dataset = val_dataset.batch(64).prefetch(tf.data.AUTOTUNE)
 
 ### 2. Pas de prefetch
 
-```python
+``` python
 # MAUVAIS - Attend que batch précédent finisse le training
 dataset = dataset.batch(32)
 
@@ -435,7 +435,7 @@ dataset = dataset.batch(32).prefetch(tf.data.AUTOTUNE)
 
 ### 3. Énorme buffer_size
 
-```python
+``` python
 # MAUVAIS - Énorme buffer = énorme RAM
 dataset = dataset.shuffle(buffer_size=1000000)
 
@@ -445,7 +445,7 @@ dataset = dataset.shuffle(buffer_size=10000)
 
 ### 4. Oublier de batch
 
-```python
+``` python
 # MAUVAIS - Pas de batching, chaque exemple individuellement
 for x, y in dataset:
  # x shape: () ou (10,) - un seul exemple !
@@ -459,7 +459,7 @@ for x, y in dataset:
 
 ### 5. Type de données incorrect
 
-```python
+``` python
 # MAUVAIS - numpy array pas converti
 dataset = tf.data.Dataset.from_tensor_slices((X, y)) # X est numpy
 # Conversion implicite, peut être lent

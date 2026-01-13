@@ -6,20 +6,16 @@ pages: 9
 
 # Auto Encoder
 
-## Page 2
-
 h
 Decodeur
 Encodeur
 x
-ˆx
+ˆ x
 f ou pencodeur(h|.)
 g ou pdecodeur(.|h)
 FIGURE 1-1 – Architecture générale d'un autoencodeur
-2-
 INFLUENCE DE LA TAILLE DE L'ESPACE DE CO-
 DAGE
-2.1-
 Le cas |H | < |X |
 Lorsque la dimension du code h est inférieure à celle de x, l'encodeur E apprend à réduire la dimension. Le
 décodeur, une fois appris, permet de créer une donnée dans X à partir d'un point de H : il agit donc comme
@@ -36,18 +32,14 @@ l'autoencodeur ne saura faire que copier exactement l'entrée, sans extraire dan
 les données.
 L'espace H peut être utilisé pour de la visualisation en dimension réduite des données, pour des tâches de
 classification, ou plus simplement pour un espace de représentation plus compact des données de X (figure
-2-2).
-2.2-
+2).
 Le cas |H | ≥|X |
 Si la taille de l'espace de représentation H est supérieure à celle de l'espace d'entrée, on comprend assez
 facilement qu'il est très aisé pour l'autoencodeur d'apprendre l'identité, sans extraire d'information utile
 des données initiales (il suffit de propager X dans H ). Il est donc nécessaire de contraindre le modèle.
-3-
 AUTOENCODEURS RÉGULARISÉS
 Régulariser un autoencodeur permet d'entraˆıner efficacement l'algorithme, en choisissant de plus la dimen-
 sion de H et la complexité de f et g en fonction de la complexité de la distribution à modéliser. Plutôt que
-
-## Page 3
 
 FIGURE 2-2 – Utilisation d'un autoencodeur pour la compression et la génération de chiffres manuscrits.
 Les images MNIST (28×28, ligne du haut) sont encodées par un simple perceptron multicouche à activation
@@ -64,7 +56,6 @@ f(x;wE);wD)
 +βΩ(h)
 où Ω(h) est un terme de pénalisation permettant de contraindre les paramètres du modèle et β ∈R contrôle
 le poids du terme de pénalité dans l'optimisation.
-3.1-
 Autoencodeurs parcimonieux
 Les autoencodeurs parcimonieux (ou épars) sont typiquement utilisés pour apprendre des caractéristiques
 pertinentes des données d'entrée, qui sont ensuite utilisées comme entrées d'algorithmes de classification
@@ -103,12 +94,10 @@ j=1
 KL(ρ||ˆρj),
 où KL(ρ||ˆρ j) est la divergence de Kullback-Leibler (KL) entre une variable aléatoire de loi de Bernoulli de
 moyenne ρ et une variable aléatoire de loi de Bernoulli de moyenne ˆρj.
-On peut alors montrer que KL(ρ||ˆρj) = 0 si ˆρj = ρ, et KL croˆıt de fac¸on monotone lorsque ˆρ j s'éloigne de ρ.
+On peut alors montrer que KL(ρ||ˆρj) = 0 si ˆρj = ρ, et KL croˆıt de fac¸ on monotone lorsque ˆρ j s'éloigne de ρ.
 Le calcul des dérivées partielles et la descente de gradient changent peu pour l'algorithme d'optimisation.
 Il faut cependant connaˆıtre au préalable les ˆρj et donc faire dans un premier temps une propagation avant
 sur tous les exemples de S permettant de calculer les activations moyennes.
-
-## Page 4
 
 Dans le cas où la base d'apprentissage est suffisamment petite, elle tient entièrement en mémoire et les
 activations peuvent être stockées pour calculer ˆρj. Les activations stockées peuvent alors être utilisées dans
@@ -142,7 +131,6 @@ i=1
 
 = Ω(h)+c
 et l'on retrouve une régularisation ℓ1 (méthode Lasso).
-3.2-
 Autoencodeurs contractifs
 Une autre stratégie de régularisation consiste à faire dépendre Ωdu gradient du code en fonction des
 entrées :
@@ -159,7 +147,6 @@ où ∥.∥F est la norme de Frobenius. Le modèle apprend alors une fonction qu
 peu. Puisque la pénalité n'est appliquée que sur les exemples de S, les informations capturées dans le code
 concernent la distribution des données d'entraˆınement, et plus précisément la variété sur laquelle vivent les
 données de S. En ce sens, ces autoencodeurs sont à rapprocher des méthodes de Manifold Learning.
-3.3-
 Autoencodeurs de débruitage
 Plutôt que d'ajouter un terme à la fonction de perte, on peut directement changer cette dernière pour ap-
 prendre des caractéristiques utiles des données.
@@ -175,8 +162,6 @@ L'apprentissage peut être vu comme une descente de gradient stochastique de
 
 logpdecodeur(x|h = f(˜x,wE),wD)
 
-## Page 5
-
 tant que non stop faire
 Tirer un exemple x de S
 Tirer ˜x selon C(˜x,x)
@@ -185,7 +170,6 @@ FIGURE 3-3 – Autoencodeur de débruitage sur les données MNIST. Les images x 
 corrompues par un bruit gaussien centré de variance unité (deuxième ligne). Un autoencodeur de débruitage
 est ensuite entraˆıné. Le code h de taille 32 est visualisé (troisième ligne) sous la forme d'images 8×4. Le
 décodeur produit les images débruitées de la dernière ligne.
-4-
 AUTOENCODEURS VARIATIONNELS
 Le dernier modèle d'autoencodeurs que nous abordons fait le lien avec la section suivante sur les réseaux
 antagonistes générateurs.
@@ -206,13 +190,6 @@ que les données x sont issues d'une variable non observée h. S'il peut être d
 px, il peut être plus facile de choisira priori une distribution ph et chercher à modéliser px|h.
 Pour générer x ∼px, un autoencodeur variationnel tire donc tout d'abord h ∼ph. h est ensuite passé à un
 
-## Page 6
-
-h
-Decodeur
-Encodeur
-x
-ˆx
 pencodeur(h|.)
 pdecodeur(.|h)
 h ∼N (µ, )
@@ -251,8 +228,6 @@ sont groupés dans cet espace, et les axes de H ont une in-
 terprétation (l'axe horizontal semble souligner le caractère
 "penché" des chiffres)
 
-## Page 7
-
 Les squelettes notebook vous étant donnés, il est demandé de construire deux auto-encodeurs :
 1. un premier avec un encodeur et un décodeur définis par des perceptrons multicouches (figure 5-6-(a))
 2. un second dont l'encodeur et le décodeur sont composés de réseaux convolutifs (figure 5-6-(b))
@@ -261,7 +236,6 @@ ning rate, nombre d'itérations, taille des batchs...), et observerez :
 — l'espace latent de l'autoencodeur;
 — les images reconstruites pour les deux autoencodeurs produits, et vous jugerez de la qualité de la
 reconstruction.
-5.2-
 Autoencodeur de débruitage
 Réalisez un autoencodeur permettant de réaliser du débruitage d'image. En vous appuyant sur la partie
 précédente, apprenez le modèle en présentant des données corrompues (changer les valeurs aléatoirement

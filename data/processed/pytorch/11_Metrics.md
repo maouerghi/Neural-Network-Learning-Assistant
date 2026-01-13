@@ -2,7 +2,7 @@
 
 La loss ne dit pas tout. Une model peut avoir une loss basse mais classifier mal certaines classes.
 
-```python
+``` python
 # MAUVAIS - Optimiser seulement la loss
 train_loss = 0.001
 val_loss = 0.05
@@ -31,7 +31,7 @@ val_accuracy = 0.92
 
 ### Confusion Matrix et dérivés
 
-```python
+``` python
 from sklearn.metrics import confusion_matrix, classification_report
 import numpy as np
 import torch
@@ -53,7 +53,7 @@ print(f"TP={tp}, FP={fp}, TN={tn}, FN={fn}")
 
 ### Accuracy
 
-```python
+``` python
 # Accuracy = (TP + TN) / (TP + FP + FN + TN)
 # Pourcentage de prédictions correctes
 
@@ -71,7 +71,7 @@ accuracy_manual = (y_true == y_pred).float().mean()
 
 ### Precision et Recall
 
-```python
+``` python
 from sklearn.metrics import precision_score, recall_score
 
 # Precision = TP / (TP + FP) - "Quelle proportion des prédictions positives sont correctes?"
@@ -87,7 +87,7 @@ recall = recall_score(y_true, y_pred)
 
 ### F1-Score (Harmonic Mean)
 
-```python
+``` python
 from sklearn.metrics import f1_score
 
 # F1 = 2 * (precision * recall) / (precision + recall)
@@ -102,7 +102,7 @@ f1 = f1_score(y_true, y_pred)
 
 ### ROC-AUC (Receiver Operating Characteristic)
 
-```python
+``` python
 from sklearn.metrics import roc_curve, roc_auc_score
 import matplotlib.pyplot as plt
 
@@ -127,7 +127,7 @@ plt.show()
 
 ### Precision-Recall Curve
 
-```python
+``` python
 from sklearn.metrics import precision_recall_curve, average_precision_score
 
 # Utile quand positives sont rares (déséquilibrés)
@@ -147,7 +147,7 @@ plt.show()
 
 ### Multiclass Metrics
 
-```python
+``` python
 from sklearn.metrics import f1_score, precision_score, recall_score
 
 # 3 classes: 0, 1, 2
@@ -174,7 +174,7 @@ print(report)
 
 ### MAE (Mean Absolute Error)
 
-```python
+``` python
 from sklearn.metrics import mean_absolute_error
 
 y_true_reg = torch.tensor([1.0, 2.0, 3.0, 4.0])
@@ -188,7 +188,7 @@ mae = mean_absolute_error(y_true_reg, y_pred_reg)
 
 ### RMSE (Root Mean Squared Error)
 
-```python
+``` python
 from sklearn.metrics import mean_squared_error
 import numpy as np
 
@@ -202,7 +202,7 @@ rmse = np.sqrt(mse)
 
 ### R² (Coefficient of Determination)
 
-```python
+``` python
 from sklearn.metrics import r2_score
 
 r2 = r2_score(y_true_reg, y_pred_reg)
@@ -215,7 +215,7 @@ r2 = r2_score(y_true_reg, y_pred_reg)
 
 ### MAPE (Mean Absolute Percentage Error)
 
-```python
+``` python
 def mape(y_true, y_pred):
  return torch.mean(torch.abs((y_true - y_pred) / y_true))
 
@@ -229,7 +229,7 @@ mape_val = mape(y_true_reg, y_pred_reg)
 
 ### Simple Classification
 
-```python
+``` python
 import torch
 import torch.nn as nn
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
@@ -281,7 +281,7 @@ for epoch in range(10):
 
 ### Regression
 
-```python
+``` python
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 def evaluate_regression(model, dataloader):
@@ -312,7 +312,7 @@ def evaluate_regression(model, dataloader):
 
 ### Perplexity (Language Models)
 
-```python
+``` python
 import torch
 import torch.nn.functional as F
 
@@ -343,7 +343,7 @@ print(f"Perplexity: {ppl:.2f}")
 
 ### BLEU Score (Translation, Summarization)
 
-```python
+``` python
 from nltk.translate.bleu_score import sentence_bleu, corpus_bleu
 
 # Référence: "the cat is on the mat"
@@ -367,7 +367,7 @@ corpus_bleu_score = corpus_bleu(references, hypotheses)
 
 ### ROUGE Score (Summarization)
 
-```python
+``` python
 from rouge_score import rouge_scorer
 
 # ROUGE = Recall-Oriented Understudy for Gisting Evaluation
@@ -390,7 +390,7 @@ print(f"ROUGE-L: {scores['rougeL'].fmeasure:.3f}")
 
 ### METEOR (Better correlation with human judgment)
 
-```python
+``` python
 from nltk.translate.meteor_score import meteor_score
 
 reference = ['the', 'cat', 'is', 'on', 'the', 'mat']
@@ -409,7 +409,7 @@ meteor = meteor_score([reference], hypothesis)
 
 ### Intersection over Union (IoU) - Segmentation/Detection
 
-```python
+``` python
 def compute_iou(pred_mask, gt_mask):
  """
  IoU = Intersection / Union
@@ -430,7 +430,7 @@ iou = compute_iou(pred, gt)
 
 ### mAP (mean Average Precision) - Object Detection
 
-```python
+``` python
 from torchvision.ops import box_iou
 
 def compute_map(predictions, ground_truths, iou_threshold=0.5):
@@ -491,7 +491,7 @@ def compute_map(predictions, ground_truths, iou_threshold=0.5):
 
 ## Custom Metrics avec PyTorch Lightning
 
-```python
+``` python
 import pytorch_lightning as pl
 from torchmetrics import Accuracy, F1Score, AUROC
 
@@ -553,8 +553,7 @@ trainer.fit(model, train_loader, val_loader)
 
 ### Decision Tree: Quel metric utiliser?
 
-```
-Binary Classification?
+``` Binary Classification?
 ├─ Classes équilibrées?
 │ ├─ Oui → Accuracy
 │ └─ Non → F1, AUC
@@ -588,7 +587,7 @@ Vision?
 
 ### 1. Optimization Metric ≠ Evaluation Metric
 
-```python
+``` python
 # MAUVAIS - Optimiser sur accuracy alors que data déséquilibrée
 optimizer_metric = 'accuracy'
 
@@ -603,7 +602,7 @@ optimizer_metric = 'f1' if imbalanced else 'accuracy'
 
 ### 2. Train/Val/Test Leakage
 
-```python
+``` python
 # MAUVAIS - Normaliser avant split
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X) # Fit on all data !
@@ -620,7 +619,7 @@ X_test_scaled = scaler.transform(X_test) # Pas fit !
 
 ### 3. Metric Averaging pour classes déséquilibrées
 
-```python
+``` python
 # MAUVAIS - Macro average ignore l'importance des classes
 f1_macro = f1_score(y_true, y_pred, average='macro')
 
@@ -633,7 +632,7 @@ report = classification_report(y_true, y_pred)
 
 ### 4. Oublier Statistical Significance
 
-```python
+``` python
 # MAUVAIS - Comparer deux modèles sans interval de confiance
 model_a_acc = 0.850
 model_b_acc = 0.851
@@ -654,7 +653,7 @@ print(f"A: {ci_a}, B: {ci_b}")
 
 ### 5. BLEU/ROUGE blindness
 
-```python
+``` python
 # MAUVAIS - Utiliser seulement BLEU pour évaluer traduction
 bleu = corpus_bleu(references, hypotheses)
 
@@ -670,7 +669,7 @@ overall = (bleu + meteor_score + human_score) / 3
 
 ## Monitoring avec TensorBoard
 
-```python
+``` python
 from torch.utils.tensorboard import SummaryWriter
 
 writer = SummaryWriter('runs/experiment')

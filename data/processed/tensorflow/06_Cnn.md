@@ -2,7 +2,7 @@
 
 ### Conv2D: La couche fondamentale
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -33,8 +33,7 @@ conv_dilated = layers.Conv2D(64, kernel_size=3, padding='same',
 
 ### Calcul des dimensions
 
-```
-H_out = (H_in + 2*padding - dilation*(kernel_size-1) - 1) / strides + 1
+``` H_out = (H_in + 2*padding - dilation*(kernel_size-1) - 1) / strides + 1
 W_out = (W_in + 2*padding - dilation*(kernel_size-1) - 1) / strides + 1
 
 Exemple: H_in=32, kernel=3, padding=1, strides=1
@@ -46,7 +45,7 @@ H_out = (32 + 0 - 1 - 1) / 2 + 1 = 15 (down)
 
 ### Pooling
 
-```python
+``` python
 # Max pooling
 maxpool = layers.MaxPooling2D(pool_size=2, strides=2)
 # (batch, 32, 32, 64) → (batch, 16, 16, 64)
@@ -64,7 +63,7 @@ global_max = layers.GlobalMaxPooling2D()
 
 ## Architecture CNN simple: LeNet
 
-```python
+``` python
 class LeNet(keras.Model):
  def __init__(self, num_classes=10):
  super().__init__()
@@ -112,7 +111,7 @@ print(y.shape) # (4, 10)
 
 ## Modern Architecture: ResNet Block
 
-```python
+``` python
 class ConvBlock(keras.layers.Layer):
  """Conv → BatchNorm → ReLU"""
  def __init__(self, filters, kernel_size=3, strides=1):
@@ -168,7 +167,7 @@ print(y.shape) # (4, 32, 32, 64)
 
 ## Transfer Learning avec Modèles Pré-entraînés
 
-```python
+``` python
 import tensorflow_hub as hub
 
 # Option 1: Utiliser des modèles Keras pré-entraînés
@@ -220,7 +219,7 @@ model.compile(optimizer=keras.optimizers.SGD(lr=0.01),
 
 ## Data Augmentation pour Vision
 
-```python
+``` python
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 # Option 1: ImageDataGenerator (legacy)
@@ -268,7 +267,7 @@ class AugmentedModel(keras.Model):
 
 ## Normalisation Images
 
-```python
+``` python
 # ImageNet statistics
 imagenet_mean = tf.constant([0.485, 0.456, 0.406])
 imagenet_std = tf.constant([0.229, 0.224, 0.225])
@@ -293,7 +292,7 @@ train_dataset = train_dataset.map(preprocess, num_parallel_calls=tf.data.AUTOTUN
 
 ## Evaluation Vision: Metrics
 
-```python
+``` python
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 import numpy as np
 
@@ -330,7 +329,7 @@ print(f"F1 Score: {metrics['f1']:.4f}")
 
 ## Multi-GPU avec Strategy
 
-```python
+``` python
 # Détecte automatiquement GPUs
 strategy = tf.distribute.MirroredStrategy()
 
@@ -354,7 +353,7 @@ model.fit(train_dataset, epochs=10)
 
 ## Visualisation de Feature Maps
 
-```python
+``` python
 import matplotlib.pyplot as plt
 
 def visualize_feature_maps(model, image, layer_name):
@@ -391,7 +390,7 @@ visualize_feature_maps(model, image, 'conv2d_0')
 
 ### 1. Oublier de normaliser les images
 
-```python
+``` python
 # MAUVAIS - Images dans [0, 255]
 x = images / 255.0 # Seulement [0, 1]
 # Pas de normalisation par channel
@@ -406,7 +405,7 @@ x = keras.applications.resnet50.preprocess_input(images)
 
 ### 2. Différente augmentation train/val
 
-```python
+``` python
 # MAUVAIS
 augment = keras.Sequential([
  layers.RandomCrop(224),
@@ -430,7 +429,7 @@ val_data = val_data.map(lambda x, y: (val_resize(x), y))
 
 ### 3. Input channels mismatch
 
-```python
+``` python
 # MAUVAIS - Modèle attend 3 channels mais input 1
 model = keras.applications.resnet50.load_model() # Expect 3 channels
 x = tf.random.normal((4, 224, 224, 1)) # 1 channel
@@ -443,7 +442,7 @@ y = model(x)
 
 ### 4. Pas de training flag en fine-tuning
 
-```python
+``` python
 # MAUVAIS - BatchNorm utilise batch stats au lieu de running mean/std
 model = keras.applications.resnet50.load_model(weights='imagenet')
 y = model(x, training=False) # ✗ Erreur pour fine-tuning
@@ -454,7 +453,7 @@ y = model(x, training=True) # ✓ Correct pour fine-tuning
 
 ### 5. Data format incompatibilité
 
-```python
+``` python
 # MAUVAIS - Mélanger 'channels_last' et 'channels_first'
 keras.backend.set_image_data_format('channels_first')
 x = tf.random.normal((4, 3, 224, 224))

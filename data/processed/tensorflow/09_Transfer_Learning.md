@@ -7,8 +7,7 @@ Transfer Learning = utiliser des modèles pré-entraînés et les adapter à nou
 
 ### Strategies de Transfer Learning
 
-```
- Très peu de données Beaucoup de données
+``` Très peu de données Beaucoup de données
 Task similaire → Feature extraction → Fine-tuning
 Task différente → Feature extraction → Fine-tuning complet
 ```
@@ -17,7 +16,7 @@ Task différente → Feature extraction → Fine-tuning complet
 
 Quand tu as **peu de données** ou la tâche est **très différente**:
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -60,7 +59,7 @@ history = model.fit(
 
 Quand tu as **beaucoup de données** ou la tâche est **similaire**:
 
-```python
+``` python
 # 1. Charger modèle pré-entraîné
 base_model = keras.applications.ResNet50(
  weights='imagenet',
@@ -107,7 +106,7 @@ history = model.fit(
 
 Idée: Les couches pré-entraînées devraient avoir LR plus bas:
 
-```python
+``` python
 # Créer groupes de couches avec LRs différents
 def create_optimizer_with_different_lrs(model):
  """
@@ -174,7 +173,7 @@ for epoch in range(10):
 
 ### Vision
 
-```python
+``` python
 # Classification images
 resnet50 = keras.applications.ResNet50(weights='imagenet')
 vgg16 = keras.applications.VGG16(weights='imagenet')
@@ -194,7 +193,7 @@ features_only = keras.applications.ResNet50(
 
 ### NLP avec TensorFlow Hub
 
-```python
+``` python
 import tensorflow_hub as hub
 
 # BERT
@@ -220,7 +219,7 @@ embeddings = use_encoder(text) # (512,)
 
 ### 1. Image Classification avec peu de données
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -279,7 +278,7 @@ history = model.fit(
 
 ### 2. Text Classification avec BERT
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 import tensorflow_text
@@ -334,7 +333,7 @@ history = base_model.fit(dataset, epochs=3)
 
 ### 3. Domain Adaptation avec Progressive Fine-tuning
 
-```python
+``` python
 # Entraîner progressivement du début à la fin du modèle
 base_model = keras.applications.ResNet50(weights='imagenet', include_top=False)
 
@@ -371,7 +370,7 @@ model.fit(train_data, epochs=5)
 
 ### 1. Training flag oublié en fine-tuning
 
-```python
+``` python
 # MAUVAIS - BatchNorm pas mis à jour
 base_model.trainable = True
 for layer in base_model.layers[:-10]:
@@ -385,7 +384,7 @@ y = model(x, training=True) # ✓ BatchNorm s'adapte
 
 ### 2. Learning rate trop élevé en fine-tuning
 
-```python
+``` python
 # MAUVAIS - LR trop haut détruit les poids pré-entraînés
 model.compile(optimizer=keras.optimizers.Adam(lr=0.1))
 
@@ -395,7 +394,7 @@ model.compile(optimizer=keras.optimizers.Adam(lr=1e-5))
 
 ### 3. Preprocessing incohérent
 
-```python
+``` python
 # MAUVAIS - Différents preprocessing train/test
 # Train
 x_train = x_train / 255.0
@@ -412,7 +411,7 @@ x_test = preprocess_input(x_test * 255)
 
 ### 4. Pas de dégel progressif
 
-```python
+``` python
 # MAUVAIS - Tout à la fois
 base_model.trainable = False
 # ... entraîner ...
@@ -440,7 +439,7 @@ model.fit(train_data, epochs=10)
 
 ## Comparaison: Scratch vs Transfer Learning
 
-```python
+``` python
 import numpy as np
 
 # Créer petit dataset

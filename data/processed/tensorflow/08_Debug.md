@@ -2,7 +2,7 @@
 
 ### 1. CUDA Out Of Memory (OOM)
 
-```python
+``` python
 import tensorflow as tf
 
 # DIAGNOSTIC: Identifier le problème
@@ -45,7 +45,7 @@ for gpu in gpus:
 
 ### 2. NaN ou Inf dans Loss
 
-```python
+``` python
 # DIAGNOSTIC
 print(tf.math.is_nan(loss)) # True/False
 print(tf.math.is_inf(loss)) # True/False
@@ -77,7 +77,7 @@ tf.keras.mixed_precision.set_global_policy(policy)
 
 ### 3. Gradient None ou Mismatch
 
-```python
+``` python
 # Problème: Certains paramètres n'ont pas gradients
 
 # DIAGNOSTIC
@@ -132,7 +132,7 @@ class GoodNet(keras.Model):
 
 ### 4. Device Mismatch (CPU vs GPU)
 
-```python
+``` python
 # MAUVAIS
 model = model.to('gpu') # TensorFlow place automatiquement
 
@@ -170,7 +170,7 @@ def check_devices():
 
 ### Tensor Hooks via @tf.function inspection
 
-```python
+``` python
 # Inspecter values pendant execution
 def train_step_debug(X_batch, y_batch):
  with tf.GradientTape() as tape:
@@ -197,7 +197,7 @@ def train_step_debug(X_batch, y_batch):
 
 ### Gradient magnitude checking
 
-```python
+``` python
 @tf.function
 def train_step_with_grad_check(X_batch, y_batch):
  with tf.GradientTape() as tape:
@@ -220,7 +220,7 @@ def train_step_with_grad_check(X_batch, y_batch):
 
 ### Overfitting Check
 
-```python
+``` python
 # Simple sanity check
 model.compile(optimizer='adam', loss='mse')
 
@@ -245,8 +245,7 @@ if losses[-1] > losses[0] * 0.5:
 
 ### 1. Structure de Projet
 
-```
-project/
+``` project/
 ├── data/
 │ ├── raw/
 │ ├── processed/
@@ -273,7 +272,7 @@ project/
 
 ### 2. Configuration Management
 
-```yaml
+``` yaml
 # config.yaml
 model:
  type: "ResNet50"
@@ -292,7 +291,7 @@ data:
  val_split: 0.1
 ```
 
-```python
+``` python
 # train.py
 import yaml
 import tensorflow as tf
@@ -306,7 +305,7 @@ learning_rate = config['training']['learning_rate']
 
 ### 3. Checkpoint et Resume Training
 
-```python
+``` python
 def save_checkpoint(model, optimizer, epoch, metrics, path):
  checkpoint = {
  'epoch': epoch,
@@ -339,7 +338,7 @@ model.fit(
 
 ### 4. Logging avec TensorBoard
 
-```python
+``` python
 from tensorflow.tensorboard.plugins import projector
 
 # Créer log directory
@@ -367,7 +366,7 @@ model.fit(
 
 ### 5. Reproductibilité
 
-```python
+``` python
 import random
 import numpy as np
 import tensorflow as tf
@@ -388,7 +387,7 @@ seed_everything(42)
 
 ### 6. Profiling Performance
 
-```python
+``` python
 # Simple profiling
 from tensorflow.python.profiler import profiler_v2, trace
 
@@ -416,7 +415,7 @@ tf.profiler.experimental.stop()
 
 ### 7. Learning curves visualization
 
-```python
+``` python
 import matplotlib.pyplot as plt
 
 history = model.fit(train_dataset, validation_data=val_dataset, epochs=100)
@@ -441,7 +440,7 @@ if val_loss[-1] > train_loss[-1] * 1.5:
 
 ### 1. @tf.function caching
 
-```python
+``` python
 # MAUVAIS - Caching cache aussi les side effects
 @tf.function
 def train_step(X, y):
@@ -471,7 +470,7 @@ for X, y in dataset:
 
 ### 2. FP16 underflow
 
-```python
+``` python
 # MAUVAIS - Petites valeurs deviennent 0 en float16
 x = tf.random.normal((10,)) * 1e-5
 x = tf.cast(x, tf.float16)
@@ -490,7 +489,7 @@ model = keras.Sequential([
 
 ### 3. Variable shared across calls
 
-```python
+``` python
 # MAUVAIS - Variable réinitialisée à chaque call
 class BadModel(keras.Model):
  def call(self, x):

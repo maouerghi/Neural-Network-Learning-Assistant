@@ -12,7 +12,7 @@ Les tensors PyTorch offrent plusieurs avantages sur NumPy pour le Deep Learning 
 ### Création de Tensors
 
 **Basiques :**
-```python
+``` python
 import torch
 
 # À partir de listes
@@ -28,7 +28,7 @@ linspace = torch.linspace(0, 1, 5) # 5 points entre 0 et 1
 ```
 
 **Types de données (dtypes) :**
-```python
+``` python
 # Par défaut float32, mais tu peux spécifier
 x_float = torch.tensor([1, 2, 3], dtype=torch.float32)
 x_int = torch.tensor([1, 2, 3], dtype=torch.int64)
@@ -44,7 +44,7 @@ x.half() # → float16 (utile pour GPU memory)
 
 ### Propriétés essentielles
 
-```python
+``` python
 x = torch.randn(3, 4, 5)
 
 x.shape # torch.Size([3, 4, 5])
@@ -57,7 +57,7 @@ x.requires_grad # False par défaut
 
 ### Opérations Élémentaires
 
-```python
+``` python
 x = torch.tensor([1.0, 2.0, 3.0])
 y = torch.tensor([4.0, 5.0, 6.0])
 
@@ -76,7 +76,7 @@ prod_x = x.prod() # Produit
 
 ### Opérations matricielles
 
-```python
+``` python
 A = torch.randn(3, 4)
 B = torch.randn(4, 5)
 
@@ -96,7 +96,7 @@ z = x + y # Shape: (3, 4) grâce au broadcasting
 
 ### Reshaping et Permutation
 
-```python
+``` python
 x = torch.randn(2, 3, 4)
 
 # Reshape
@@ -116,34 +116,11 @@ x_squeezed_dim = x.squeeze(0) # Retire dim 0 si size=1 → (3, 1, 4)
 x_unsqueezed = x.unsqueeze(0) # Ajoute dimension → (1, 1, 3, 1, 4)
 ```
 
-## Indexing et Slicing
-
-```python
-x = torch.randn(3, 4, 5)
-
-# Slicing standard
-x[0] # Première "ligne" → shape (4, 5)
-x[0, 1] # Element [0, 1] → shape (5,)
-x[0, 1, 2] # Element scalar
-
-# Slicing avancé
-x[1:3] # Rows 1-2 → shape (2, 4, 5)
-x[:, 0:2, :] # Colonnes 0-1 pour toutes les autres dims
-
-# Boolean indexing
-mask = x[:, 0, 0] > 0
-selected = x[mask] # Éléments où condition est True
-
-# Fancy indexing
-indices = torch.tensor([0, 2])
-x[indices] # Rows 0 et 2
-```
-
 ## Pratique Intermediate: Opérations combinées
 
 ### Exemple: Normalisation (Mean-Std)
 
-```python
+``` python
 # Données brutes
 x = torch.randn(100, 10)
 
@@ -161,7 +138,7 @@ print(f"Std: {x_normalized.std(dim=0).mean():.6f}") # ~1
 
 ### Exemple: Batch Processing avec Broadcasting
 
-```python
+``` python
 # Batch de 32 images 3x32x32
 images = torch.randn(32, 3, 32, 32)
 
@@ -185,14 +162,14 @@ normalized = (images - mean) / std
 ## Pièges courants
 
 1. **In-place pendant le gradient** :
-```python
+``` python
 x = torch.tensor([1.0, 2.0], requires_grad=True)
 x += 1 # Erreur ! In-place incompatible avec requires_grad=True
 x = x + 1 # ✓ Correct
 ```
 
 2. **Dimension implicite**:
-```python
+``` python
 x = torch.randn(3)
 y = torch.randn(3, 1)
 z = x + y # Broadcasting silencieux → (3, 3)

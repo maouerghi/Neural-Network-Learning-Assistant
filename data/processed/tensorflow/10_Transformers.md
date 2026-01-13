@@ -15,7 +15,7 @@ Les Transformers (Attention Is All You Need, 2017) ont révolutionné NLP et vis
 
 ### Self-Attention Multi-Head
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -28,21 +28,21 @@ class SimpleAttention(keras.layers.Layer):
  self.query = layers.Dense(hidden_size)
  self.key = layers.Dense(hidden_size)
  self.value = layers.Dense(hidden_size)
-
+ 
  def call(self, x):
  # x: (batch, seq_len, hidden_size)
  Q = self.query(x) # (batch, seq_len, hidden_size)
  K = self.key(x) # (batch, seq_len, hidden_size)
  V = self.value(x) # (batch, seq_len, hidden_size)
-
+ 
  # Scaled dot-product attention
  scores = tf.matmul(Q, tf.transpose(K, [0, 2, 1])) / tf.math.sqrt(tf.cast(self.hidden_size, tf.float32))
  # (batch, seq_len, seq_len)
-
+ 
  attention_weights = tf.nn.softmax(scores, axis=-1)
  output = tf.matmul(attention_weights, V)
  # (batch, seq_len, hidden_size)
-
+ 
  return output, attention_weights
 
 # Multi-head attention (TensorFlow built-in)
@@ -59,47 +59,47 @@ attn_output = multihead_attn(x, x) # Self-attention
 
 ### Transformer Block complet
 
-```python
+``` python
 class TransformerBlock(keras.layers.Layer):
  def __init__(self, hidden_size=768, num_heads=12, ff_size=3072, dropout=0.1):
  super().__init__()
-
+ 
  # Multi-head attention
  self.attention = layers.MultiHeadAttention(
  num_heads=num_heads,
  key_dim=hidden_size // num_heads,
  dropout=dropout
  )
-
+ 
  # Feed-forward network
  self.ff = keras.Sequential([
  layers.Dense(ff_size, activation='relu'),
  layers.Dense(hidden_size),
  layers.Dropout(dropout)
  ])
-
+ 
  # Layer normalization
  self.norm1 = layers.LayerNormalization(epsilon=1e-6)
  self.norm2 = layers.LayerNormalization(epsilon=1e-6)
-
+ 
  self.dropout1 = layers.Dropout(dropout)
  self.dropout2 = layers.Dropout(dropout)
-
+ 
  def call(self, x, training=None):
  # x: (batch, seq_len, hidden_size)
-
+ 
  # Multi-head attention with residual
  attn_output = self.attention(x, x, training=training)
  attn_output = self.dropout1(attn_output, training=training)
  x = x + attn_output
  x = self.norm1(x)
-
+ 
  # Feed-forward with residual
  ff_output = self.ff(x, training=training)
  ff_output = self.dropout2(ff_output, training=training)
  x = x + ff_output
  x = self.norm2(x)
-
+ 
  return x
 
 # Stack multiple blocks
@@ -110,7 +110,7 @@ class TransformerEncoder(keras.layers.Layer):
  TransformerBlock(hidden_size, num_heads)
  for _ in range(num_layers)
  ]
-
+ 
  def call(self, x, training=None):
  for layer in self.layers_list:
  x = layer(x, training=training)
@@ -121,7 +121,7 @@ class TransformerEncoder(keras.layers.Layer):
 
 ### BERT avec Keras
 
-```python
+``` python
 import tensorflow_hub as hub
 import tensorflow_text # Requis pour BERT preprocessing
 
@@ -154,7 +154,7 @@ embeddings = model(tf.constant([text]))
 
 ### Fine-tuning BERT pour Text Classification
 
-```python
+``` python
 from transformers import TFAutoModelForSequenceClassification, AutoTokenizer
 
 # Charger tokenizer et modèle
@@ -174,12 +174,12 @@ def preprocess_texts(texts, labels):
  max_length=128,
  return_tensors='tf'
  )
-
+ 
  dataset = tf.data.Dataset.from_tensor_slices((
  dict(encodings),
  labels
  ))
-
+ 
  return dataset.batch(32).prefetch(tf.data.AUTOTUNE)
 
 # Données
@@ -204,7 +204,7 @@ history = base_model.fit(
 
 ### GPT-2 pour Text Generation
 
-```python
+``` python
 from transformers import TFGPT2LMHeadModel, GPT2Tokenizer
 
 # Charger GPT-2
@@ -231,7 +231,7 @@ print(generated_text)
 
 ### Vision Transformers (ViT)
 
-```python
+``` python
 from transformers import TFViTForImageClassification, ViTImageProcessor
 from PIL import Image
 import requests
@@ -260,7 +260,7 @@ print(f"Predicted class: {predicted_class}")
 
 ## Attention Mask et Padding
 
-```python
+``` python
 # MAUVAIS - Pas de masque pour padding
 texts = ["Short text", "Much longer text here"]
 encodings = tokenizer(texts, padding=True, return_tensors='tf')
@@ -285,7 +285,7 @@ outputs = model(
 
 ## Pattern complet: Sentiment Analysis
 
-```python
+``` python
 from transformers import TFAutoModelForSequenceClassification, AutoTokenizer
 
 # 1. Charger tokenizer et modèle
@@ -312,12 +312,12 @@ def create_dataset(texts, labels, batch_size=8):
  max_length=128,
  return_tensors='tf'
  )
-
+ 
  dataset = tf.data.Dataset.from_tensor_slices((
  dict(encodings),
  labels
  ))
-
+ 
  return dataset.shuffle(len(labels)).batch(batch_size).prefetch(tf.data.AUTOTUNE)
 
 train_dataset = create_dataset(train_texts, train_labels)
@@ -337,7 +337,7 @@ def predict_sentiment(text):
  inputs = tokenizer(text, return_tensors='tf')
  outputs = model(**inputs)
  scores = tf.nn.softmax(outputs.logits, axis=1)
-
+ 
  return {
  'negative': float(scores[0][0]),
  'positive': float(scores[0][1])
@@ -349,32 +349,32 @@ print(result)
 
 ## Custom Transformer Layer
 
-```python
+``` python
 class CustomTransformerLayer(keras.layers.Layer):
  def __init__(self, embed_dim, num_heads, ff_dim, rate=0.1):
  super().__init__()
-
+ 
  self.att = layers.MultiHeadAttention(
  num_heads=num_heads,
  key_dim=embed_dim // num_heads
  )
-
+ 
  self.ffn = keras.Sequential([
  layers.Dense(ff_dim, activation="relu"),
  layers.Dense(embed_dim),
  ])
-
+ 
  self.layernorm1 = layers.LayerNormalization(epsilon=1e-6)
  self.layernorm2 = layers.LayerNormalization(epsilon=1e-6)
-
+ 
  self.dropout1 = layers.Dropout(rate)
  self.dropout2 = layers.Dropout(rate)
-
+ 
  def call(self, inputs, training):
  attn_output = self.att(inputs, inputs, training=training)
  attn_output = self.dropout1(attn_output, training=training)
  out1 = self.layernorm1(inputs + attn_output)
-
+ 
  ffn_output = self.ffn(out1)
  ffn_output = self.dropout2(ffn_output, training=training)
  return self.layernorm2(out1 + ffn_output)
@@ -392,7 +392,7 @@ model = keras.Model(inputs=inputs, outputs=outputs)
 
 ### 1. Attention Mask oublié
 
-```python
+``` python
 # MAUVAIS - Padding affecte l'attention
 inputs = tokenizer(["Short", "Much longer text"], padding=True, return_tensors='tf')
 # No attention_mask specification
@@ -407,7 +407,7 @@ outputs = model(**inputs)
 
 ### 2. Token limit dépassé
 
-```python
+``` python
 # MAUVAIS - Texte trop long
 text = "Very " * 100000 + "long text"
 inputs = tokenizer(text, return_tensors='tf')
@@ -424,7 +424,7 @@ inputs = tokenizer(
 
 ### 3. Training flag oublié
 
-```python
+``` python
 # MAUVAIS - Dropout et LayerNorm mal appliqués
 model.trainable = True
 outputs = model(inputs, training=False) # ✗ Erreur !
@@ -435,7 +435,7 @@ outputs = model(inputs, training=True) # ✓ Correct
 
 ### 4. Device mismatch avec input_ids
 
-```python
+``` python
 # MAUVAIS
 model = model.to('gpu')
 
@@ -449,7 +449,7 @@ outputs = model(**inputs)
 
 ## Performance Tips
 
-```python
+``` python
 # 1. Utiliser modèles distillés (plus rapides, moins mémoire)
 model = TFAutoModelForSequenceClassification.from_pretrained(
  "distilbert-base-uncased" # 40% plus rapide
@@ -472,10 +472,10 @@ for i, (X_batch, y_batch) in enumerate(train_dataset):
  with tf.GradientTape() as tape:
  outputs = model(X_batch, training=True)
  loss = criterion(y_batch, outputs.logits) / accumulation_steps
-
+ 
  grads = tape.gradient(loss, model.trainable_variables)
  accumulated_grads = [g + ag for g, ag in zip(grads, accumulated_grads)]
-
+ 
  if (i + 1) % accumulation_steps == 0:
  optimizer.apply_gradients(zip(accumulated_grads, model.trainable_variables))
  accumulated_grads = [None] * len(model.trainable_variables)

@@ -2,7 +2,7 @@
 
 ### 1. CUDA Out Of Memory (OOM)
 
-```python
+``` python
 # DIAGNOSTIC: Identifier le problème
 import torch
 print(torch.cuda.memory_allocated() / 1024**3) # GB utilisé
@@ -49,7 +49,7 @@ torch.cuda.empty_cache()
 
 ### 2. NaN ou Inf dans Loss
 
-```python
+``` python
 # DIAGNOSTIC
 print(loss.item()) # Inf ou nan?
 
@@ -80,7 +80,7 @@ model = model.double()
 
 ### 3. Gradient None ou Mismatch
 
-```python
+``` python
 # Problème: Certains paramètres n'ont pas gradients
 
 # DIAGNOSTIC
@@ -130,7 +130,7 @@ x = x + 1 # Non in-place
 
 ### 4. Device Mismatch (CPU vs GPU)
 
-```python
+``` python
 # MAUVAIS
 model = model.to('cuda')
 x = torch.randn(4, 10) # CPU
@@ -158,7 +158,7 @@ for buffer in model.buffers():
 
 ### Tensor Hooks pour inspecter intermediate values
 
-```python
+``` python
 activations = {}
 
 def get_activation(name):
@@ -189,7 +189,7 @@ for name, activation in activations.items():
 
 ### Gradient Debugging
 
-```python
+``` python
 # Inspecter gradients après backward
 x = torch.randn(4, 10, requires_grad=True)
 y = model(x)
@@ -211,7 +211,7 @@ print(f"Gradient change: {grad_change}")
 
 ### Vérifier les valeurs en forward pass
 
-```python
+``` python
 class DebugModel(nn.Module):
  def __init__(self):
  super().__init__()
@@ -242,8 +242,7 @@ y = model(x)
 
 ### 1. Structure de Projet
 
-```
-project/
+``` project/
 ├── data/
 │ ├── raw/
 │ ├── processed/
@@ -270,7 +269,7 @@ project/
 
 ### 2. Configuration Management
 
-```python
+``` python
 # config.yaml
 model:
  type: "ResNet50"
@@ -300,7 +299,7 @@ learning_rate = config['training']['learning_rate']
 
 ### 3. Checkpoint et Resume Training
 
-```python
+``` python
 def save_checkpoint(model, optimizer, scheduler, epoch, metrics, path):
  torch.save({
  'epoch': epoch,
@@ -338,7 +337,7 @@ for epoch in range(start_epoch, num_epochs):
 
 ### 4. Logging avec TensorBoard
 
-```python
+``` python
 from torch.utils.tensorboard import SummaryWriter
 
 writer = SummaryWriter('runs/experiment1')
@@ -368,7 +367,7 @@ writer.close()
 
 ### 5. Reproducibilité
 
-```python
+``` python
 import random
 import numpy as np
 import torch
@@ -390,7 +389,7 @@ seed_everything(42)
 
 ### 6. Profiling Performance
 
-```python
+``` python
 import cProfile
 import pstats
 from io import StringIO
@@ -427,7 +426,7 @@ print(prof.key_averages().table(sort_by="cuda_time_total", row_limit=10))
 
 ### 7. Validation Set Correctness
 
-```python
+``` python
 # Simple sanity check
 model.eval()
 with torch.no_grad():
@@ -459,7 +458,7 @@ for batch in train_loader:
 
 ### 1. Dropout en eval mode
 
-```python
+``` python
 # MAUVAIS
 model.eval()
 for _ in range(10):
@@ -473,7 +472,7 @@ pred = model(x) # Résultats déterministes
 
 ### 2. BatchNorm statistics
 
-```python
+``` python
 # MAUVAIS - BatchNorm a des running_mean/running_var
 model.eval()
 for x in loader:
@@ -488,7 +487,7 @@ with torch.no_grad():
 
 ### 3. FP16 underflow
 
-```python
+``` python
 # MAUVAIS - Petites valeurs deviennent 0 en float16
 x = torch.randn(10) * 1e-5
 x = x.half() # float16
