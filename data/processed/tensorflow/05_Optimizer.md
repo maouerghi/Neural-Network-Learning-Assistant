@@ -4,7 +4,7 @@ TensorFlow/Keras propose plusieurs optimiseurs optimisés pour le deep learning 
 
 ### SGD (Stochastic Gradient Descent)
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 
@@ -38,7 +38,7 @@ def train_step(X_batch, y_batch):
 
 ### Adam (Adaptive Moment Estimation)
 
-```python
+``` python
 # L'optimiseur le plus populaire en deep learning
 optimizer = keras.optimizers.Adam(
  learning_rate=0.001, # Défaut 0.001
@@ -58,7 +58,7 @@ model.compile(
 
 ### AdamW (Adam avec Weight Decay découplé)
 
-```python
+``` python
 # Préféré à Adam pour deep learning moderne
 optimizer = keras.optimizers.experimental.AdamW(
  learning_rate=0.001,
@@ -71,7 +71,7 @@ model.compile(optimizer=optimizer, loss='mse')
 
 ### Comparaison des optimiseurs
 
-```python
+``` python
 # Pour vision (CNN) - SGD est traditionnel
 optimizer = keras.optimizers.SGD(learning_rate=0.1, momentum=0.9)
 
@@ -93,7 +93,7 @@ Le learning rate fixe n'est pas optimal. On veut le réduire quand on stagne.
 
 ### ExponentialDecay
 
-```python
+``` python
 initial_learning_rate = 0.1
 decay_steps = 100000
 decay_rate = 0.96
@@ -113,7 +113,7 @@ model.fit(X_train, y_train, epochs=100)
 
 ### StepDecay
 
-```python
+``` python
 # Réduire LR à intervalles fixes
 def step_decay(epoch):
  initial_lr = 0.1
@@ -136,7 +136,7 @@ model.fit(
 
 ### CosineDecay (Cosine Annealing)
 
-```python
+``` python
 # LR suit une courbe cosinus
 initial_learning_rate = 0.1
 decay_steps = 1000
@@ -155,7 +155,7 @@ model.fit(X_train, y_train, epochs=10)
 
 ### ReduceLROnPlateau (meilleur pour production)
 
-```python
+``` python
 # Réduire LR basé sur métrique de validation
 reduce_lr = keras.callbacks.ReduceLROnPlateau(
  monitor='val_loss', # Métrique à monitorer
@@ -176,7 +176,7 @@ history = model.fit(
 
 ## Warmup (augmentation initiale du LR)
 
-```python
+``` python
 # Initialement LR est trop grand
 # Warmup: augmenter progressivement pendant quelques epochs
 
@@ -217,7 +217,7 @@ model.fit(X_train, y_train, epochs=100)
 
 ## Gradient Clipping (stabilité d'entraînement)
 
-```python
+``` python
 # Clipper gradients si trop grands (exploding gradients)
 
 optimizer = keras.optimizers.Adam(learning_rate=0.001)
@@ -243,7 +243,7 @@ def train_step(X_batch, y_batch):
 
 ## Early Stopping
 
-```python
+``` python
 # Arrêter entraînement si validation loss ne s'améliore pas
 early_stopping = keras.callbacks.EarlyStopping(
  monitor='val_loss',
@@ -268,7 +268,7 @@ print(f"Stopped at epoch {len(history.history['loss'])}")
 
 Quand batch_size limité par GPU memory mais on veut grands batches:
 
-```python
+``` python
 accumulation_steps = 4
 optimizer = keras.optimizers.Adam(learning_rate=0.001)
 
@@ -277,16 +277,16 @@ def train_step_accumulated(X_batch, y_batch, tape_accum, grad_accum):
  with tf.GradientTape() as tape:
  y_pred = model(X_batch, training=True)
  loss = criterion(y_pred, y_batch) / accumulation_steps
-
+ 
  gradients = tape.gradient(loss, model.trainable_variables)
-
+ 
  # Accumuler gradients
  for i, g in enumerate(gradients):
  if grad_accum[i] is None:
  grad_accum[i] = g
  else:
  grad_accum[i] += g
-
+ 
  return loss
 
 # Ou plus simplement avec custom training loop
@@ -296,16 +296,16 @@ for batch_idx, (X_batch, y_batch) in enumerate(train_dataset):
  with tf.GradientTape() as tape:
  y_pred = model(X_batch, training=True)
  loss = criterion(y_pred, y_batch) / accumulation_steps
-
+ 
  gradients = tape.gradient(loss, model.trainable_variables)
-
+ 
  # Accumuler
  for i, g in enumerate(gradients):
  if accumulated_grads[i] is None:
  accumulated_grads[i] = g
  else:
  accumulated_grads[i] += g
-
+ 
  # Appliquer tous les accumulation_steps
  if (batch_idx + 1) % accumulation_steps == 0:
  optimizer.apply_gradients(zip(accumulated_grads, model.trainable_variables))
@@ -317,7 +317,7 @@ for batch_idx, (X_batch, y_batch) in enumerate(train_dataset):
 
 ## Pattern complet: Training avec tous les éléments
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 
@@ -386,7 +386,7 @@ print(f"Test accuracy: {test_accuracy:.4f}")
 
 ### 1. Learning rate trop élevé
 
-```python
+``` python
 # Si loss devient NaN → LR trop haut
 # Réduire de 10x si doute
 
@@ -399,7 +399,7 @@ optimizer = keras.optimizers.Adam(learning_rate=0.0001)
 
 ### 2. Pas de learning rate schedule
 
-```python
+``` python
 # MAUVAIS - LR fixe, peut converger mal
 model.compile(optimizer=keras.optimizers.SGD(learning_rate=0.01), loss='mse')
 
@@ -411,7 +411,7 @@ model.compile(optimizer=optimizer, loss='mse')
 
 ### 3. Weight decay vs L2 regularization
 
-```python
+``` python
 # MAUVAIS - L2 reg dans loss (affecte aussi l'optimizer)
 def loss_with_l2(y_true, y_pred):
  mse = keras.losses.mse(y_true, y_pred)
@@ -426,7 +426,7 @@ layer = keras.layers.Dense(64, kernel_regularizer=keras.regularizers.l2(0.01))
 
 ### 4. Gradient clipping mal appliqué
 
-```python
+``` python
 # MAUVAIS - Clipping par valeur (peut affecter direction)
 optimizer.clipvalue = 1.0
 

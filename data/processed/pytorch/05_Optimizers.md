@@ -2,7 +2,7 @@
 
 ### SGD (Stochastic Gradient Descent)
 
-```python
+``` python
 import torch.optim as optim
 
 optimizer = optim.SGD(
@@ -26,7 +26,7 @@ for epoch in range(num_epochs):
 
 ### Adam (Adaptive Moment Estimation)
 
-```python
+``` python
 # L'optimiseur le plus populaire en deep learning
 optimizer = optim.Adam(
  model.parameters(),
@@ -42,7 +42,7 @@ optimizer = optim.Adam(
 
 ### AdamW (Adam Weight Decay)
 
-```python
+``` python
 # Préféré à Adam pour deep learning moderne
 optimizer = optim.AdamW(
  model.parameters(),
@@ -57,7 +57,7 @@ optimizer = optim.AdamW(
 
 ### Comparaison des optimiseurs
 
-```python
+``` python
 # Pour vision (CNN)
 optimizer = optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
 
@@ -76,7 +76,7 @@ Le learning rate fixe n'est pas optimal. On veut le réduire quand on stagne.
 
 ### StepLR (réduire à intervalles fixes)
 
-```python
+``` python
 scheduler = optim.lr_scheduler.StepLR(
  optimizer,
  step_size=10, # Réduire LR tous les 10 epochs
@@ -102,7 +102,7 @@ for epoch in range(100):
 
 ### ExponentialLR (décroissance exponentielle)
 
-```python
+``` python
 scheduler = optim.lr_scheduler.ExponentialLR(
  optimizer,
  gamma=0.95 # LR *= 0.95 chaque epoch
@@ -114,7 +114,7 @@ scheduler = optim.lr_scheduler.ExponentialLR(
 
 ### CosineAnnealingLR (Cosine Annealing)
 
-```python
+``` python
 scheduler = optim.lr_scheduler.CosineAnnealingLR(
  optimizer,
  T_max=100, # Nombre d'epochs
@@ -128,7 +128,7 @@ scheduler = optim.lr_scheduler.CosineAnnealingLR(
 
 ### ReduceLROnPlateau (réduire sur plateau)
 
-```python
+``` python
 # Le meilleur pour production - basé sur validation metric
 scheduler = optim.lr_scheduler.ReduceLROnPlateau(
  optimizer,
@@ -156,7 +156,7 @@ for epoch in range(100):
 
 ## Warmup (augmentation initiale du LR)
 
-```python
+``` python
 # Initialement LR est trop grand
 # Warmup: augmenter progressivement pendant quelques epochs
 
@@ -193,7 +193,7 @@ for epoch in range(100):
 
 ## LambdaLR (custom scheduling)
 
-```python
+``` python
 # Définir une fonction pour calculer multiplicateur
 def lr_lambda(epoch):
  if epoch < 10:
@@ -214,7 +214,7 @@ for epoch in range(100):
 
 Quand batch_size limité par GPU memory mais on veut grands batches:
 
-```python
+``` python
 accumulation_steps = 4
 optimizer = optim.Adam(model.parameters(), lr=0.001)
 
@@ -235,7 +235,7 @@ for epoch in range(num_epochs):
 
 ## Gradient Clipping (stabilité d'entraînement)
 
-```python
+``` python
 import torch.nn as nn
 
 optimizer = optim.Adam(model.parameters())
@@ -256,7 +256,7 @@ for epoch in range(num_epochs):
 
 ## Early Stopping
 
-```python
+``` python
 class EarlyStopping:
  def __init__(self, patience=5, min_delta=0):
  self.patience = patience
@@ -264,7 +264,7 @@ class EarlyStopping:
  self.counter = 0
  self.best_loss = None
  self.early_stop = False
-
+ 
  def __call__(self, val_loss):
  if self.best_loss is None:
  self.best_loss = val_loss
@@ -275,7 +275,7 @@ class EarlyStopping:
  self.counter += 1
  if self.counter >= self.patience:
  self.early_stop = True
-
+ 
  return self.early_stop
 
 early_stopping = EarlyStopping(patience=5)
@@ -283,17 +283,17 @@ early_stopping = EarlyStopping(patience=5)
 for epoch in range(100):
  train_loss = train_one_epoch(model, train_loader, optimizer)
  val_loss = evaluate(model, val_loader)
-
+ 
  if early_stopping(val_loss):
  print(f"Arrêt à epoch {epoch}")
  break
-
+ 
  print(f"Epoch {epoch}, Val Loss: {val_loss:.4f}")
 ```
 
 ## Pattern complet: Training avec tous les éléments
 
-```python
+``` python
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -311,43 +311,43 @@ for epoch in range(100):
  for X_batch, y_batch in train_loader:
  y_pred = model(X_batch)
  loss = criterion(y_pred, y_batch)
-
+ 
  optimizer.zero_grad()
  loss.backward()
  nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
  optimizer.step()
-
+ 
  train_loss += loss.item()
-
+ 
  train_loss /= len(train_loader)
-
+ 
  # Validation phase
  model.eval()
  val_loss = 0
  correct = 0
  total = 0
-
+ 
  with torch.no_grad():
  for X_batch, y_batch in val_loader:
  y_pred = model(X_batch)
  loss = criterion(y_pred, y_batch)
  val_loss += loss.item()
-
+ 
  _, predicted = torch.max(y_pred, 1)
  correct += (predicted == y_batch).sum().item()
  total += y_batch.size(0)
-
+ 
  val_loss /= len(val_loader)
  val_acc = correct / total
-
+ 
  # Scheduling
  scheduler.step()
-
+ 
  # Early stopping
  if early_stopping(val_loss):
  print(f"Early stop at epoch {epoch}")
  break
-
+ 
  print(f"Epoch {epoch}: Train Loss {train_loss:.4f}, Val Loss {val_loss:.4f}, Acc {val_acc:.4f}")
 ```
 
@@ -355,7 +355,7 @@ for epoch in range(100):
 
 ### 1. scheduler.step() au mauvais endroit
 
-```python
+``` python
 # MAUVAIS - step après backward mais avant optimizer.step()
 loss.backward()
 scheduler.step() # Trop tôt !
@@ -369,7 +369,7 @@ scheduler.step() # Correct
 
 ### 2. Oublier zero_grad()
 
-```python
+``` python
 # MAUVAIS - Gradients accumulent
 for data in loader:
  loss = criterion(model(data), target)
@@ -386,7 +386,7 @@ for data in loader:
 
 ### 3. Learning rate trop élevé
 
-```python
+``` python
 # Si loss devient NaN → LR trop haut
 # Réduire de 10x si doute
 optimizer = optim.Adam(model.parameters(), lr=0.0001) # Pas 0.01

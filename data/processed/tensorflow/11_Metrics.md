@@ -2,7 +2,7 @@
 
 ### Classification (Binary et Multiclass)
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
@@ -45,7 +45,7 @@ print(f"ROC-AUC: {roc_auc:.4f}")
 
 ### Confusion Matrix
 
-```python
+``` python
 from sklearn.metrics import confusion_matrix, classification_report
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -72,7 +72,7 @@ print(classification_report(y_true, y_pred))
 
 ### Regression Metrics
 
-```python
+``` python
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 y_true = np.array([3.0, -0.5, 2.0, 7.0])
@@ -101,7 +101,7 @@ print(f"R² Score: {r2:.4f}")
 
 ### Built-in Metrics
 
-```python
+``` python
 # Accuracy
 model.compile(metrics=[keras.metrics.Accuracy()])
 model.compile(metrics=['accuracy'])
@@ -139,7 +139,7 @@ model.compile(
 
 ### Custom Metrics
 
-```python
+``` python
 class F1Score(keras.metrics.Metric):
  """Custom F1 Score metric"""
  def __init__(self, **kwargs):
@@ -172,7 +172,7 @@ model.compile(
 
 ### Après entraînement
 
-```python
+``` python
 # Évaluer sur test set
 test_loss, test_accuracy = model.evaluate(X_test, y_test)
 print(f"Test Loss: {test_loss:.4f}")
@@ -185,7 +185,7 @@ results = model.evaluate(test_dataset)
 
 ### Prédictions détaillées
 
-```python
+``` python
 # Probabilités
 y_pred_proba = model.predict(X_test) # (N, num_classes)
 
@@ -206,7 +206,7 @@ print(f"F1 Score: {f1:.4f}")
 
 ### Callbacks avec métriques
 
-```python
+``` python
 # EarlyStopping basé sur métrique
 early_stopping = keras.callbacks.EarlyStopping(
  monitor='val_accuracy', # Monitorer accuracy
@@ -241,7 +241,7 @@ model.fit(
 
 ### Custom Callback pour logging détaillé
 
-```python
+``` python
 class MetricsCallback(keras.callbacks.Callback):
  def on_epoch_end(self, epoch, logs=None):
  # Prédire sur validation set
@@ -270,7 +270,7 @@ model.fit(
 
 ### Multi-class (une seule classe correcte)
 
-```python
+``` python
 # 3 classes, 1 label par exemple
 y_train = np.array([0, 1, 2, 1, 0]) # Classes mutuellement exclusives
 
@@ -295,7 +295,7 @@ model.compile(
 
 ### Multilabel (plusieurs labels possibles)
 
-```python
+``` python
 # 3 labels indépendants, chaque exemple peut avoir plusieurs labels
 y_train = np.array([
  [1, 0, 1], # Exemples 0 a labels 0 et 2
@@ -323,7 +323,7 @@ model.compile(
 
 Quand classes ne sont pas équilibrées:
 
-```python
+``` python
 from sklearn.utils.class_weight import compute_class_weight
 
 y_train = np.array([0, 0, 0, 0, 1, 1]) # 80% class 0, 20% class 1
@@ -377,7 +377,7 @@ weighted_dataset = get_weighted_dataset(X_train, y_train)
 
 ### Learning Curves
 
-```python
+``` python
 # Entraîner et sauvegarder history
 history = model.fit(
  train_dataset,
@@ -420,7 +420,7 @@ if val_loss[-1] > train_loss[-1] * 1.5:
 
 ### ROC-AUC Curve
 
-```python
+``` python
 from sklearn.metrics import roc_curve, auc, roc_auc_score
 import matplotlib.pyplot as plt
 
@@ -443,7 +443,7 @@ plt.show()
 
 ### Precision-Recall Curve
 
-```python
+``` python
 from sklearn.metrics import precision_recall_curve, average_precision_score
 import matplotlib.pyplot as plt
 
@@ -467,7 +467,7 @@ plt.show()
 
 ### 1. Utiliser accuracy avec classes déséquilibrées
 
-```python
+``` python
 # MAUVAIS - Accuracy trompeuse
 # Si 95% classe 0, 5% classe 1
 # Prédire toujours 0 → 95% accuracy !
@@ -484,7 +484,7 @@ model.compile(metrics=[
 
 ### 2. Évaluer sur training set
 
-```python
+``` python
 # MAUVAIS
 train_loss, train_accuracy = model.evaluate(X_train, y_train)
 print(f"Accuracy: {train_accuracy}") # Trop optimiste
@@ -495,7 +495,7 @@ test_loss, test_accuracy = model.evaluate(X_test, y_test)
 
 ### 3. Data leakage en preprocessing
 
-```python
+``` python
 # MAUVAIS - Fit scaler sur tout le dataset
 from sklearn.preprocessing import StandardScaler
 
@@ -512,7 +512,7 @@ X_test_scaled = scaler.transform(X_test) # Même fit
 
 ### 4. Confondre Precision et Recall
 
-```python
+``` python
 # Precision = "combien de positifs prédits sont vrais?"
 # Utilisé quand FP coûteux (ex: spam detection)
 

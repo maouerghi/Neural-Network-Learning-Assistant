@@ -1,18 +1,18 @@
 ## Concept Fondamental: GradientTape et Automatic Differentiation
 
-TensorFlow trace automatiquement les opérations sur les tensors pour calculer les gradients sans code manuel. Le mécanisme principal est `tf.GradientTape`.
+TensorFlow trace automatiquement les opérations sur les tensors pour calculer les gradients sans code manuel. Le mécanisme principal est ` tf.GradientTape`.
 
 ### Comment fonctionne GradientTape ?
 
-`tf.GradientTapeènregistre les opérations dans un **contexte** :
+` tf.GradientTapeènregistre les opérations dans un **contexte** :
 
-1. Tu crées un contexte `with tf.GradientTape():`
+1. Tu crées un contexte ` with tf.GradientTape():`
 2. Toutes les opérations sur les Variables sont tracées
-3. `tape.gradient()` calcule les dérivées (chaîne de dérivation)
+3. ` tape.gradient()` calcule les dérivées (chaîne de dérivation)
 
 ### Utilisation basique
 
-```python
+``` python
 import tensorflow as tf
 
 # Variables (à différencier)
@@ -42,7 +42,7 @@ print(f"∂loss/∂y = {dy}") # Résultat numérique
 
 ### Gradient de plusieurs variables
 
-```python
+``` python
 x = tf.Variable(2.0)
 y = tf.Variable(3.0)
 
@@ -69,7 +69,7 @@ grads = tape.gradient(loss, [x, y])
 
 ### Gradients de Constantes
 
-```python
+``` python
 # Par défaut, les Constantes ne sont pas tracées
 x = tf.constant(2.0)
 
@@ -90,7 +90,7 @@ gradient = tape.gradient(y, x) # 4.0 ✓
 
 ## Training Loop simple
 
-```python
+``` python
 import tensorflow as tf
 
 # 1. Données
@@ -129,7 +129,7 @@ for epoch in range(10):
 
 ### Utiliser avec Keras Model (plus simple)
 
-```python
+``` python
 # Avec Keras (beaucoup plus simple)
 model = tf.keras.Sequential([
  tf.keras.layers.Dense(64, activation='relu', input_shape=(10,)),
@@ -149,7 +149,7 @@ history = model.fit(X, y, epochs=10, batch_size=32)
 
 ### tf.stop_gradient() pour casser le graphe
 
-```python
+``` python
 x = tf.Variable(2.0)
 
 with tf.GradientTape() as tape:
@@ -165,7 +165,7 @@ gradient = tape.gradient(loss, x) # None ! Gradient arrêté
 
 ### persistent_tape pour gradients multiples
 
-```python
+``` python
 x = tf.Variable([1.0, 2.0])
 y = tf.Variable([3.0, 4.0])
 
@@ -187,7 +187,7 @@ del tape # Important pour libérer mémoire
 
 ### tf.GradientTape() implicite dans training
 
-```python
+``` python
 # Dans une boucle d'entraînement, tu refais un nouveau tape à chaque itération
 # Le tape se détruit automatiquement à la fin du bloc with
 
@@ -204,7 +204,7 @@ for epoch in range(10):
 
 ## Gradients de second ordre (Hessian)
 
-```python
+``` python
 x = tf.Variable(3.0)
 
 with tf.GradientTape() as tape2:
@@ -226,7 +226,7 @@ print(f"d²y/dx² = {d2y_dx2}") # 18 (6*x)
 
 ### 1. Variables vs Constants
 
-```python
+``` python
 # MAUVAIS - Constant n'est pas tracée
 x = tf.constant([2.0, 3.0])
 
@@ -248,7 +248,7 @@ gradient = tape.gradient(loss, x) # [4. 6.] ✓
 
 ### 2. Oublier tape.gradient()
 
-```python
+``` python
 # MAUVAIS - Gradients jamais calculés
 x = tf.Variable(2.0)
 
@@ -270,7 +270,7 @@ optimizer.apply_gradients(zip(grads, [x]))
 
 ### 3. Tape en dehors du contexte
 
-```python
+``` python
 # MAUVAIS
 tape = tf.GradientTape()
 x = tf.Variable(2.0)
@@ -285,7 +285,7 @@ with tf.GradientTape() as tape:
 
 ### 4. Modification de Variables pendant gradient
 
-```python
+``` python
 # MAUVAIS - Variables modifiées pendant tape tracent les modifications
 x = tf.Variable(2.0)
 
@@ -309,7 +309,7 @@ gradient = tape.gradient(z, x) # 4.0
 
 ## Cas avancé: Gradients personnalisés
 
-```python
+``` python
 @tf.custom_gradient
 def my_square(x):
  """Custom gradient pour x²"""
@@ -329,7 +329,7 @@ print(gradient) # 6.0 (2*3)
 
 ## Pattern fondamental
 
-```python
+``` python
 # 1. Setup
 x = tf.Variable(initial_value)
 optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)
@@ -351,16 +351,14 @@ for epoch in range(num_epochs):
  
  # 6. Optional: Gradient clipping
  # gradients = [tf.clip_by_norm(g, 1.0) for g in gradients]
-```
-
-C'est ce pattern que tu répèteras dans 99% de tes trainings TensorFlow.
+``` C'est ce pattern que tu répèteras dans 99% de tes trainings TensorFlow.
 
 ## Comparaison: PyTorch vs TensorFlow
 
 | PyTorch | TensorFlow |
 |---------|-----------|
-| `requires_grad=True` | `tf.Variable` |
-| `backward()` | `tape.gradient()` |
+| ` requires_grad=True` | ` tf.Variable` |
+| ` backward()` | ` tape.gradient()` |
 | òptimizer.zero_grad()` | Automatique |
 | òptimizer.step()` | òptimizer.apply_gradients()` |
 | Graphe dynamique | Eager par défaut (graphe optionnel) |

@@ -6,9 +6,6 @@ pages: 10
 
 # 07 - Transformers
 
-## Page 2
-
-1-
 MOTIVATION
 Pour motiver l'utilisation de transformers, considérons le texte suivant :
 "Le restaurant a refusé de me servir un sandwich au jambon parce qu'il ne cuisine que des plats végétariens.
@@ -33,9 +30,7 @@ manière ou d'une autre au mot "restaurant". Dans le langage des transformers, l
 prêter attention au second. Cela implique qu'il doit y avoir des liens entre les mots et que la force de
 ces liens dépend des mots eux-mêmes. En outre, ces liens doivent s'étendre sur de grandes parties du
 texte. Par exemple, le mot "L'" dans la dernière phrase fait également référence au restaurant.
-2-
 MÉCANISME D'ATTENTION
-2.1-
 Mise en place
 Un modèle de traitement de texte (i) utilise le partage des paramètres pour traiter les longs passages d'entrée
 de différentes longueurs et (ii) contient des connexions entre les représentations de mots qui dépendent des
@@ -54,8 +49,6 @@ N
 ∑
 i=1
 a(xi,x j)vi
-
-## Page 3
 
 ∀i ∈[[1,N]] qi
 =
@@ -81,7 +74,6 @@ Le prodiut scalaire entre requête et clé donne une mesure de similarité entre
 a(•,xj) dépend donc de la similarité entre qj et toutes les clés.
 Cette approche permet d'avoir un jeu de paramètres partagé entre toutes les entrées (Wv,bv,Wq,bq,Wk,bk),
 indépendant de N et le réseau correspondant peut être appliqué à des entrées de longueur quelconque.
-2.2-
 Formulation matricielle
 En formant la matrice X ∈Md,N(R) dont les colonnes sont les xi, alors le mécanisme d'attention peut
 s'écrire :
@@ -98,11 +90,9 @@ A(X)
 =
 V(X).Softmax(K(X)TQ(X))
 So ftmax appliquant des fonctions softmax indépendantes sur chaque colonne de la matrice argument.
-2.3-
 Extensions
 Le mécanisme précédent, dit d'auto-attention (self attention) eest décliné en plusieurs variantes très utilisées
 en pratique.
-2.3.1-
 Encodage positionnel
 Le mécanisme d'auto-attention ne tient pas compte d'une information importante : le calcul est le même
 quel que soit l'ordre des entrées xi. Plus précisément, il est équivariant par rapport aux permutations des
@@ -119,8 +109,6 @@ encodent directement cette information. Chaque élément de la matrice d'attenti
 décalage particulier entre la position pq de la requête et la position pk de la clé. Les codages po-
 sitionnels relatifs apprennent un paramètre πpq,pk pour chaque décalage et l'utilisent pour modifier
 
-## Page 4
-
 Les produits scalaires dans le calcul de l'attention peuvent avoir de grandes amplitudes et déplacer les
 arguments de la fonction softmax dans une région où la plus grande valeur domine. De petites modifications
 des entrées de la fonction softmax ont désormais peu d'effet sur la sortie (les gradients sont très faibles),
@@ -129,7 +117,6 @@ l'échelle par la racine carrée de la dimension dq des requêtes et des clés :
 A(X) = V(X).Softmax(K(X)TQ(X)
 pdq
 )
-2.3.3-
 Mécanisme d'auto attention multiple
 H ensembles de requêtes et clés sont calculés
 Vh(X)
@@ -153,7 +140,6 @@ formation linéaire Wc est appliquée pour les combiner
 MhA(X) = Wc[A1(X)T···AH(X)T]T
 Les têtes multiples semblent être nécessaires au bon fonctionnement du transformer, on pense qu'elles
 rendent le réseau d'auto-attention plus résistant aux mauvaises initialisations.
-2.4-
 Transformers
 L'auto-attention n'est qu'une partie d'un mécanisme plus large : les transformers. Celui-ci se compose d'une
 unité d'auto-attention à plusieurs têtes (qui permet aux représentations de mots d'interagir les unes avec les
@@ -174,13 +160,10 @@ X
 =
 LayerNorm(X)
 En pratique, les données passent par plusieurs de ces transformers.
-3-
 LES TRANSFORMERS EN TRAITEMENT AUTOMA-
 TIQUE DU LANGAGE (TAL/NLP)
 Une chaˆıne classique de traitement en classique en NLP commence par un tokenizer qui divise le texte
 en mots ou en fragments de mots. Chacun de ces tokens est ensuite mis en correspondance avec une
-
-## Page 5
 
 Le texte est tout d'abord divisé en unités constitutives plus petites (jetons ou tokens) à partir d'un vocabu-
 laire de jetons possibles. Ces jetons ne représentent pas nécessairement ces mots car :
@@ -198,7 +181,6 @@ comprend à la fois des mots courants et des fragments de mots à partir desquel
 moins fréquents peuvent être composés. Le vocabulaire est calculé à l'aide d'un tokeniseur de sous-mots
 tel que le codage par paires d'octets, qui fusionne de manière gloutonne les sous-chaˆınes les plus courantes
 en fonction de leur fréquence.
-3.2-
 Représentation
 Chaque jeton du vocabulaireV est associé à une représentation (embedding) de mot unique, et les représentations
 pour l'ensemble du vocabulaire sont stockées dans une matrice We ∈Md,|V|(R). Pour ce faire, les N jetons
@@ -208,7 +190,6 @@ de valeur 1). Les représentations des entrées sont calculées sous la forme X 
 n'importe quel autre paramètre du réseau. Une taille d typique est de 1024, et une taille totale de vocabulaire
 |V| typique est de 30 000, donc ce modèle nécessite de nombreux paramètres à apprendre, avant même la
 mise en place des transformers.
-3.3-
 Transformers
 Enfin, la matrice X représentant le texte passe par une série de K transformers (transformer model). Il existe
 trois types de ces modèles, décrits dans les paragraphes suivants. Globalement, un encodeur transforme la
@@ -216,7 +197,6 @@ représentation du texte en une représentation qui peut prendre en charge une v
 prédit le prochain jeton pour poursuivre le texte d'entrée. Les encodeurs-décodeurs sont utilisés dans les
 tâches de séquence à séquence, où une chaˆıne de texte est convertie en une autre (par exemple, traduction
 automatique).
-3.3.1-
 Exemple de modèle à encodeur : BERT
 BERT est un modèle d'encodeur qui utilise un vocabulaire de 30 000 mots. Les jetons d'entrée sont convertis
 en représentations de mots à 1024 dimensions et passent par K=24 transformers. Chacun d'eux contient un
@@ -230,21 +210,19 @@ partir d'un large corpus de texte. L'objectif est ici que le modèle apprenne de
 les statistiques de la langue. Au cours de la phase de fine tuning, le réseau résultant est adapté pour résoudre
 une tâche particulière à l'aide d'un plus petit corpus de données d'apprentissage supervisé.
 
-## Page 6
-
 On présente ici une description de haut niveau de GPT3. L'architecture de base est très similaire à celle
 du modèle d'encodage et comprend une série de transformers qui opèrent sur les représentations de mots
 appris. Cependant, l'objectif est différent. L'encodeur vise à construire une représentation du texte qui
 peut être affinée pour résoudre une variété de tâches plus spécifiques. À l'inverse, le décodeur n'a qu'un
 seul objectif : générer le jeton suivant dans une séquence. Il peut générer un passage de texte cohérent en
 réinjectant la séquence étendue dans le modèle.
-3.3.2-.1
+.1
 Modélisation du langage
 : GPT3 construit un modèle linguistique autorégressif. Pour illustrer
 ce modèle, considérons la phrase P = "Henri mange beaucoup de viande le soir". Pour simplifier, supposons
 que les jetons sont les mots complets. La probabilité de la phrase complète est :
 P(P) = P(Henri)P(mange|Henri)P(beaucoup|Henri mange)···P(soir|Henri mange beaucoup de viande le )
-3.3.2-.2
+.2
 auto-attention masquée
 : pour entraˆıner un décodeur, on maximise la log-probabilité du texte
 d'entrée dans le cadre du modèle autorégressif. L'idéal serait de transmettre la phrase entière et de calculer
@@ -265,7 +243,7 @@ Après les transformers, une couche linéaire fait correspondre chaque représen
 cabulaire, suivie d'une fonction softmax qui convertit ces valeurs en probabilités. Pendant l'apprentissage,
 on cherche à maximiser la somme des log-probabilités de l'élément suivant dans la séquence de référence
 à chaque position en utilisant une fonction de perte d'entropie croisée multiclasse standard.
-3.3.2-.3
+.3
 Génération de texte
 : puisque ce modèle définit un modèle de probabilité sur des séquences
 de texte, il peut être utilisé pour échantillonner de nouveaux exemples de texte plausibles. Pour générer à
@@ -287,17 +265,15 @@ attention, on compte 96 têtes et la dimension des requêtes et des clés est de
 nombre de paramètres de 175 milliards, entraˆınés sur 300 milliards de jetons (taille d'un batch : 3.2 million
 de jetons)
 
-## Page 7
-
 La traduction entre langues est un exemple de tâche de séquence à séquence. Cette tâche nécessite un
 encodeur (pour calculer une bonne représentation de la phrase source) et un décodeur (pour générer la
 phrase dans la langue cible). Cette tâche peut être abordée à l'aide d'un modèle encodeur-décodeur. Prenons
-l'exemple d'une traduction de l'anglais vers le franc¸ais. L'encodeur rec¸oit la phrase en anglais et la traite
+l'exemple d'une traduction de l'anglais vers le franc¸ ais. L'encodeur rec¸ oit la phrase en anglais et la traite
 à travers une série de transformers pour créer une représentation de sortie pour chaque jeton. Pendant
-l'entraˆınement, le décodeur rec¸oit la traduction de référence en franc¸ais et la fait passer par une série de
+l'entraˆınement, le décodeur rec¸ oit la traduction de référence en franc¸ ais et la fait passer par une série de
 transformers qui utilisent l'auto-attention masquée et prédisent le mot suivant à chaque position.
 Cependant, les couches du décodeur s'occupent également de la sortie de l'encodeur. Par conséquent,
-chaque mot franc¸ais en sortie est conditionné par les mots précédents en sortie et par l'ensemble de la
+chaque mot franc¸ ais en sortie est conditionné par les mots précédents en sortie et par l'ensemble de la
 phrase anglaise qu'il traduit. Pour ce faire, on modifie les transformers du décodeur. Le transformer ori-
 ginal du décodeur consistait en une couche d'auto-attention masquée suivie d'un réseau appliqué indivi-
 duellement à chaque représentation. Une nouvelle couche d'auto-attention est alors ajoutée entre ces deux
@@ -305,7 +281,6 @@ composants, dans laquelle les représentations du décodeur s'intéressent aux r
 Cette méthode utilise une version de l'auto-attention connue sous le nom d'attention encodeur-décodeur
 ou d'attention croisée, où les requêtes sont calculées à partir des représentations du décodeur et les clés et
 valeurs à partir des représentations de l'encodeur.
-4-
 LES TRANSFORMERS EN TRAITEMENT D'IMAGES
 Le succès des transformers en TAL a conduit à se pencher sur leur utilisation sur des images. L'idée semblait
 incongrue, et ce pour deux raisons : il y a beaucoup plus de pixels dans une image que de mots dans
@@ -316,7 +291,6 @@ dans un réseau transformer. Malgré cela, les réseaux transformers ont désorm
 des réseaux convolutifs pour entre autres la classification d'images. Cela s'explique en partie par l'échelle
 à laquelle ils peuvent être construit et par les grandes quantités de données qui peuvent être utilisées pour
 pré-entraˆıner les réseaux.
-4.1-
 ImageGPT
 ImageGPT est un décodeur. Il construit un modèle autorégressif de pixels qui assimile une image partielle
 et prédit la valeur du pixel suivant. La complexité quadratique du réseau de transformers signifie que le plus
@@ -338,8 +312,6 @@ sur ImageNet. Ce taux est inférieur à celui des architectures convolutives de 
 sionnant compte tenu de la petite taille de l'image d'entrée; sans surprise, il ne parvient pas à classer les
 images où l'objet cible est petit ou mince.
 
-## Page 8
-
 ViT s'est attaqué au problème de la résolution de l'image en divisant l'image en patchs de 16×16 . Chaque
 patch est mis en correspondance avec une dimension inférieure par le biais d'une transformation linéaire
 apprise, et ces représentations sont introduites dans le réseau du transformer. Les codages positionnels 1D
@@ -347,22 +319,18 @@ standard sont appris. Il s'agit d'un modèle encodeur avec un jeton <cls>. Cepen
 BERT, il utilise un pré-entraˆınement supervisé sur une grande base de données de 303 millions d'images
 étiquetées provenant de 18 000 classes. Le jeton <cls> est mappé via une couche finale du réseau pour
 créer des activations qui sont introduites dans une fonction softmax pour générer des probabilités de classe.
-Après le pré-entraˆınement, le système est appliqué en classification en remplac¸ant la couche finale par
+Après le pré-entraˆınement, le système est appliqué en classification en remplac¸ ant la couche finale par
 une couche qui correspond au nombre de classes souhaité et qui est ajustée par fine tuning. Ce système a
 obtenu un taux d'erreur de 11,45% pour le top 1 sur ImageNet. Cependant, il n'a pas obtenu d'aussi bons
 résultats que les meilleurs réseaux convolutifs contemporains sans pré-entraˆınement supervisé. Le fort biais
 inductif des réseaux convolutifs ne peut être surmonté que que par l'utilisation de quantités extrêmement
 importantes de données d'entraˆınement.
-5-
 PARTIE PRATIQUE
 Vu les temps d'entraˆınement et les bases de données nécessaires, il est impossible de proposer de faire tour-
 ner un transformer pendant cette séance. Bien que la couche tfm.nlp.layers.TransformerEncoderBlock
 existe dans la version 2.13 de Tensorflow, on se propose donc ici d'implémenter un Transformer de bout en
 bout, et plus particulièrement le travail séminal sur ce sujet [1] (figure 5-1)
 FIGURE 5-1 – Architecture proposée dans [1]
-Vous avez à disposition un certain nombre d'éléments constitutifs de cette architecture, d'autres sont à
-
-## Page 10
 
 [1] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Ł ukasz
 Kaiser, and Illia Polosukhin. Attention is all you need. In I. Guyon, U. Von Luxburg, S. Bengio,

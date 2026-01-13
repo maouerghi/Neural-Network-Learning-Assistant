@@ -6,14 +6,9 @@ pages: 19
 
 # CNN
 
-## Page 2
-
-7-
 Partie pratique
 17
-1-
 INTRODUCTION
-1.1-
 Inspiration biologique
 Un réseau de neurones convolutif (CNN, Convolutional Neural Network ou ConvNet) est un type de réseau
 de neurones artificiels acyclique à propagation avant, dans lequel le motif de connexion entre les neurones
@@ -22,15 +17,15 @@ sorte à ce qu'ils correspondent à des régions (appelés champs réceptifs) qu
 du champ visuel. Ils sont de plus organisés de manière hiérarchique, en couches (aire visuelle primaire V1,
 secondaire V2, puis aires V3, V4, V5 et V6, gyrus temporal inférieur), chacune des couches étant spécialisée
 dans une tâche, de plus en plus abstraite en allant de l'entrée vers la sortie. En simplifiant à l'extrême, une
-fois que les signaux lumineux sont rec¸us par la rétine et convertis en potentiels d'action :
+fois que les signaux lumineux sont rec¸ us par la rétine et convertis en potentiels d'action :
 — L'aire primaire V1 s'intéresse principalement à la détection de contours, ces contours étant définis
-comme des zones de fort contraste de signaux visuels rec¸us.
-— L'aire V2 rec¸oit les informations de V1 et extrait des informations telles que la fréquence spatiale,
+comme des zones de fort contraste de signaux visuels rec¸ us.
+— L'aire V2 rec¸ oit les informations de V1 et extrait des informations telles que la fréquence spatiale,
 l'orientation, ou encore la couleur.
-— L'aire V4, qui rec¸oit des informations de V2, mais aussi de V1 directement, détecte des caractéristiques
+— L'aire V4, qui rec¸ oit des informations de V2, mais aussi de V1 directement, détecte des caractéristiques
 plus complexes et abstraites liées par exemple à la forme.
 — Le gyrus temporal inférieur est chargé de la partie sémantique (reconnaissance des objets), à partir
-des informations rec¸ues des aires précédentes et d'une mémoire des informations stockées sur des
+des informations rec¸ ues des aires précédentes et d'une mémoire des informations stockées sur des
 objets.
 L'architecture et le fonctionnement des réseaux convolutifs sont inspirés par ces processus biologiques.
 Ces réseaux consistent en un empilage multicouche de perceptrons, dont le but est de prétraiter de petites
@@ -55,8 +50,6 @@ R
 7→
 Ii,j
 I sera indifféremment vue comme une fonction ou une matrice.
-
-## Page 3
 
 Pour reproduire la notion de champ réceptif, et ainsi permettre aux neurones de détecter des caractéristiques
 de petite taille mais porteurs d'information, l'idée est de laisser un neurone caché voir et traiter seulement
@@ -102,12 +95,10 @@ Le comportement du filtre sur les bords de I doit également être précisé, pa
 de padding. Si l'image convoluée (K∗I) doit posséder la même taille que I, alors 2h1 lignes de 0 (h1 en
 haut et h1 en bas) et 2h2 colonnes de 0 (h2 à gauche et h2 à droite) doivent être ajoutées. Dans le cas où la
 convolution est réalisée sans padding, l'image convoluée est de taille (n1 −2h1)×(n2 −2h2).
-2-
 DÉFINITION DES COUCHES
 Nous introduisons ici les différents types de couches utilisées dans les réseaux convolutifs. L'assemblage de
 ces couches permet de construire des architectures complexes pour la classification ou la régression, dont
 certaines seront précisées dans un prochain cours.
-2.1-
 Couche de convolution
 Soit l ∈N une couche de convolution. L'entrée de la couche l est composée de n(l−1)cartes provenant de
 la couche précédente, de taille n(l−1)
@@ -152,8 +143,6 @@ utilisé, les cartes de sortie ont donc une taille de n(l)
 −2h(l)
 2.
 
-## Page 4
-
 (1,1)
 Y (l−1)
 i
@@ -178,7 +167,6 @@ i
 (1,8)
 Y (l−1)
 i
-(2,1)
 Y (l−1)
 i
 (2,2)
@@ -227,7 +215,6 @@ Y (l−1)
 i
 Y (l−1)
 i
-(4,2)
 Y (l−1)
 i
 (4,3)
@@ -274,7 +261,6 @@ Y (l−1)
 i
 Y (l−1)
 i
-(6,3)
 Y (l−1)
 i
 (6,4)
@@ -319,7 +305,6 @@ Y (l−1)
 i
 Y (l−1)
 i
-(8,4)
 Y (l−1)
 i
 (8,5)
@@ -491,15 +476,12 @@ s(l)
 Un point clé des réseaux convolutifs est d'exploiter la corrélation spatiale des données. L'utilisation des
 noyaux permet d'alléger le modèle, plutôt que d'utiliser des couches complètement connectées.
 
-## Page 5
-
 FIGURE 2-2 – Illustration d'une couche de
 convolution l. L'image d'entrée (l = 1) ou
 une carte de caractéristiques de la couche
 (l −1) est convoluée par différents filtres
 pour donner les cartes de sortie de la couche
 l.
-2.2-
 Couche non linéaire
 Pour augmenter le pouvoir d'expression des réseaux profonds, on utilise des couches non linéaires. Les
 entrées d'une couche non linéaire sont n(l−1)cartes et ses sorties n(l)= n(l−1)cartes Y(l)
@@ -554,7 +536,6 @@ un entraˆınement efficace de réseaux profonds sans pré-entraˆınement non s
 cette fonction existent, par exemple pour assurer une différentiabilité en 0 ou pour proposer des valeurs
 non nulles pour des valeurs négatives de l'argument. La figure 2-3. illustre quelques unes de ces fonctions
 d'activation.
-2.3-
 Couches de normalisation
 La normalisation prend aujourd'hui une place de plus en plus importante, notamment depuis les travaux
 de Ioffe et Szegedy [8]. Les auteurs suggèrent qu'un changement dans la distribution des activations d'un
@@ -567,11 +548,6 @@ Lorsque la descente de gradient est achevée, un post apprentissage est appliqu�
 la variance sont calculées sur l'ensemble d'entraˆınement et remplacent µB et σ2
 B(algorithme 2).
 
-## Page 6
-
-Rampe
-f(x) = x
-f′(x) = 1
 Heaviside
 f(x) =
 (
@@ -634,17 +610,14 @@ si x < 0
 1
 si x ≥0
 TABLE .1 – Quelques fonctions d'activation
-2.4-
 Couche d'agrégation et de sous-échantillonnage
 Le sous-échantillonnage (pooling) des cartes obtenues par les couches précédentes a pour objectif d'assurer
 une robustesse au bruit et aux distorsions.
 La sortie d'une couche d'agrégation l (figure 2-4) est composée de n(l)= n(l−1)cartes de taille réduite.
-En général, l'agrégation est effectuée en déplac¸ant dans les cartes d'entrée une fenêtre de taille 2p × 2p
+En général, l'agrégation est effectuée en déplac¸ ant dans les cartes d'entrée une fenêtre de taille 2p × 2p
 toutes les q positions (il y a recouvrement si q < p et non recouvrement sinon), et en calculant, pour chaque
 position de la fenêtre, une seule valeur, affectée à la position centrale dans la carte de sortie. On distingue
 généralement deux types d'agrégation :
-
-## Page 7
 
 −4
 −2
@@ -718,8 +691,6 @@ La moyenne : on utilise un filtre KB de taille (2h1 +1)×(2h2 +1) défini par :
 1
 (2h1 +1)(2h2 +1)
 
-## Page 8
-
 Nn = N
 pour i=1 à K faire
 Calculer yi= BNγ,β(xi) à l'aide de l'algorithme 1
@@ -756,7 +727,6 @@ couche (l −1).
 Le maximum : la valeur maximum dans la fenêtre est retenue.
 Le maximum est souvent utilisé pour assurer une convergence rapide durant la phase d'entraˆınement.
 L'agrégation avec recouvrement, elle, semble assurer une réduction du phénomène de surapprentissage
-2.5-
 Couche complètement connectée
 Si l et (l −1) sont des couches complètement connectées, l'équation :
 z(l)
@@ -782,8 +752,6 @@ Dans le cas contraire, la couche l attend n(l−1)entrées de taille n(l−1)
 ×n(l−1)
 2
 et le ieneurone de la couche
-
-## Page 9
 
 où w(l)
 i,j,r,sest le poids connectant le neurone en position (r,s) de la je carte de la couche (l −1) au ie neurone
@@ -851,13 +819,11 @@ ji
 (.12)
 où λ est un paramètre de régularisation contrôlant le second terme du coût qui pénalise les grandes valeurs
 des poids (régularisation ℓ2).
-3-
 RÉGULARISATION
 Un des enjeux principaux en apprentissage automatique est de construire des algorithmes ayant une bonne
 capacité de généralisation. Les stratégies mises en œuvre pour arriver à cette fin rentrent dans la catégorie
 générale de la régularisation et de nombreuses méthodes sont aujourd'hui proposées en ce sens. Nous
 faisons ici un focus sur trois stratégies largement utilisées en apprentissage profond.
-3.1-
 Régularisation de la fonction de coût
 L'équation .12 est un exemple de régularisation de la fonction de coût, utilisée lors de la phase d'en-
 traˆınement. À la fonction d'erreur est ajoutée une fonction des poids du réseau, qui peut prendre de multiples
@@ -868,8 +834,6 @@ l'équation .12). On parle souvent de weight decay.
 — La régularisation ℓ1, qui tend à rendre épars le réseau profond, i.e. à imposer à un maximum de
 poids de s'annuler. Un terme de régularisation, somme pondérée des valeurs absolues des poids, est
 ajouté à la fonction objectif.
-
-## Page 10
 
 Les techniques de dropout se rapprochent des stratégies classiques de bagging en apprentissage automa-
 tique. L'objectif est d'entraˆıner un ensemble constitué de tous les sous-réseaux qui peuvent être construits
@@ -886,7 +850,6 @@ supprimé d'un sous-réseau, rapporté au nombre total de réseaux), afin de con
 activations des neurones identiques à celles durant l'apprentissage.
 Notons qu'il est également possible d'éteindre non pas un neurone, mais un poids. La stratégie correspon-
 dante est appelée DropConnect.
-3.3-
 Partage de paramètres
 La régularisation de la fonction de coût permet d'imposer aux poids certaines contraintes (par exemple
 de rester faibles en amplitude pour la régularisation ℓ2, ou de s'annuler pour la régularisation ℓ1). Il peut
@@ -913,16 +876,11 @@ des champs réceptifs distincts, mais partagent les mêmes pa-
 ramètres (poids). Leur capacité de détection d'un triangle
 restera la même, quelle que soit la position de l'objet dans
 l'image.
-4-
 INITIALISATION
 Une initialisation convenable des poids est essentielle pour assurer une convergence de la phase d'en-
 traˆınement. Un choix arbitraire des poids (à zéro, à de petites ou grandes valeurs aléatoires) peut ralentir,
 voire causer de la redondance dans le réseau (problème de la symétrie).
 
-## Page 11
-
-4.1-
-Initialisation prenant en compte les variations des neurones
 Pour illustrer le propos, on suppose que l'entrée du réseau de neurones est composée de n(1)entrées x =
 (x1 ...xn(1))⊤, les xi étant i.i.d, normalisés selon une loi N (0,σx). Pour simplifier la démonstration, on
 suppose que la couche suivante calcule un simple potentiel post synaptique : pour un neurone de cette
@@ -964,7 +922,6 @@ donc les poids se la couche l selon une loi
 √
 n(l−1) N (0,1)
 Cette procédure est la méthode d'initialisation de Xavier, ou de Glorot [4].
-4.2-
 Initialisation de He
 He a montré dans [7] que la méthode de Xavier pouvait ne pas fonctionner correctement lorsque les traite-
 ments non linéaires étaient effectués par la fonction ReLU. Les auteurs proposent alors de plutôt multiplier
@@ -973,7 +930,6 @@ par
 2
 √
 n(l−1) pour prendre en compte la partie négative qui ne participe pas au calcul de la variance.
-5-
 APPRENTISSAGE
 La présence de nombreuses couches cachées va permettre de calculer des caractéristiques beaucoup plus
 complexes et informatives des entrées. Chaque couche calculant une transformation non linéaire de la
@@ -981,8 +937,6 @@ couche précédente, le pouvoir de représentation de ces réseaux s'en trouve a
 montrer qu'il existe des fonctions qu'un réseau à k couches peut représenter de manière compacte (avec un
 nombre de neurones cachés qui est polynomial en le nombre des entrées), alors qu'un réseau à k−1 couches
 ne peut pas le faire, à moins d'avoir une combinatoire exponentielle sur le nombre de neurones cachés.
-
-## Page 12
 
 Si l'intérêt de ces réseaux est manifeste, la complexité de leur utilisation vient de l'étape d'apprentissage.
 Jusqu'à récemment, l'algorithme utilisé était classique et consistait en une initialisation aléatoire des poids
@@ -1035,8 +989,6 @@ l'entraˆınement par optimisation reste possible. Il existe en particulier des 
 à couche, lorsque les couches successives calculent des fonctions d'activation des couches précédentes
 (empilement d'autoencodeurs par exemple).
 
-## Page 13
-
 L'idée est d'entraˆıner les couches une à une, d'abord dans un réseau à une couche cachée, puis à deux
 couches cachées... À chaque étape k, la couche k est ajoutée et a pour entrée la couche k−1 précédemment
 entraˆınée. L'entraˆınement peut être supervisé, mais le plus souvent il est non supervisé. Les poids issus de
@@ -1047,7 +999,6 @@ En comparaison des points précédents, cette approche est bien plus pertinente 
 aléatoire. Empiriquement, une méthode type descente de gradient permet d'aboutir à un meilleur
 minimum local (les données non étiquetées fournissent en effet des informations a priori déjà im-
 portantes sur les données).
-5.3-
 Visualisation du mécanisme des réseaux convolutifs
 Le mécanisme interne des réseaux convolutifs est mal compris et l'analyse des raisons qui font que leur
 puissance de prédiction est importante n'est pas aisée. S'il est toujours possible de rétroprojeter les acti-
@@ -1056,7 +1007,6 @@ de comprendre le fonctionnement des couches suivantes, ce qui peut être gênant
 l'amélioration de ces réseaux.
 Les méthodes de visualisation du fonctionnement des réseaux convolutifs peuvent être rangées en trois
 catégories, décrites dans les paragraphes suivants.
-5.4-
 Méthodes de visualisation de base
 Les méthodes les plus simples consistent à visualiser les activations lors du passage d'une image dans le
 réseau. Pour des activations type ReLU, ces activations sont ininterprétables au début de l'entraˆınement,
@@ -1071,8 +1021,6 @@ connectées) de grande dimension (par exemple 4096 pour AlexNet) via une méthod
 mension.
 FIGURE 5-6 – Visualisation des filtres de la première couche d'AlexNet (à gauche, 64 filtres 11×11) et de
 ResNet-18 (à droite, 64 filtres 7×7).
-
-## Page 14
 
 Plusieurs stratégies peuvent être adoptées pour sonder le fonctionnement d'un réseau convolutif, en utilisant
 les informations portées par les cartes Y(l)
@@ -1103,7 +1051,6 @@ certaine classe (disons un chien) et observer la sortie du réseau (la probabili
 d'entrée). En représentant les valeurs de probabilité de la classe d'intérêt comme une fonction de
 la position du rectangle occultant, il est possible de voir si le réseau s'intéresse effectivement aux
 parties de l'image spécifiques de la classe, ou à des autres zones (le fond par exemple) (figure 5-8).
-5.6-
 Méthodes fondées sur le gradient
 Pour comprendre quelle(s) partie(s) de l'image est (sont) utilisée(s) par le réseau pour effectuer une prédiction,
 il est possible de calculer des cartes de saillance (saliency maps). L'idée est relativement simple : calculer le
@@ -1115,8 +1062,6 @@ Grad-CAM), ce qui permet de récupérer des informations de localisation spatial
 pour la prédiction (figure 5-9, droite).
 Plus généralement, en choisissant un neurone intermédiaire du réseau (d'une couche de convolution), la
 méthode de rétropropagation guidée calcule le gradient de sa valeur par rapport aux pixels de l'image
-
-## Page 15
 
 FIGURE 5-8 – Occlusion d'une image (à gauche). Le rectangle noir est déplacé dans l'image et pour chaque
 position la probabilité de la classe de l'image (ici un loulou de Poméranie) est enregistrée. Ces probabilités
@@ -1135,42 +1080,37 @@ i,
 de rétropropager pour obtenir le gradient d'un neurone par rapport aux pixels de I et d'opérer une petite
 modification de ces pixels. Outre son aspect informatif sur la structure interne du réseau étudié (visualisation
 
-## Page 16
-
 FIGURE 5-10 – Visualisation des 4 premières couches de convolution d'un réseau convolutif par montée de
 gradient (source : [12]).
-6-
 QUELQUES APPLICATIONS
 Depuis leur introduction en reconnaissance de caractères manuscrits [1], les réseaux convolutifs n'ont cessé
 de trouver des champs applicatifs, commerciaux et parfois ludiques. Parmi ces applications, nous en citons
 ici quelques-unes.
-6.0.0-.1
+.1
 La classification d'images
 Premier domaine d'application des réseaux convolutifs, la classification d'images consiste à affecter une
 image à une classe, apprise par le réseau sur un grand nombre d'exemples. Depuis l'avènement d'ImageNet,
 et la mise en place de la compétition ILSVRC, les résultats obtenus ne cessent de s'améliorer et sont depuis
 quelques années la référence dans ce domaine (dépassant même les performances humaines en 2015).
-6.0.0-.2
+.2
 L'annotation de scènes
 Des réseaux convolutifs ont été utilisés pour annoter des scènes 2D ou 2D+t, i.e. assigner à chaque pixel un
 label identifiant l'objet auquel il appartient. De nombreux réseaux ont été développés à cet effet (R-CNN,
 Fast R-CNN, Mast R-CNN par exemple) (figure 6-11(a)).
-6.0.0-.3
+.3
 La reconnaissance d'actions
 Le développement de champs réceptifs 3D dans les réseaux convolutifs a permis d'extraire dans ces réseaux
 des caractéristiques invariantes à la translation. L'intégration de techniques de régularisation adaptée (type
 partage de paramètres) a rendu possible l'optimisation de ces réseaux pour la reconnaissance d'actions dans
 des scènes dynamiques.
-6.0.0-.4
+.4
 L'analyse de documents
 L'analyse de documents à des fins de reconnaissance de caractères, de classification de documents ou encore
 d'annotation sémantique a largement bénéficié de l'apport des réseaux convolutifs.
-6.0.0-.5
+.5
 L'augmentation de données
 De nombreux réseaux ont été proposés pour ajouter à des données nD des informations manquantes (colo-
 risation d'images, figure 6-11(b), inpainting, restauration d'images, superrésolution), ou pour proposer des
-
-## Page 17
 
 (a) Annotation sémantique (source [6]).
 (b) Colorisation d'images (source [14])
@@ -1181,45 +1121,6 @@ figure 6-11(c)).
 Les réseaux convolutifs sont des réseaux spécialisés pour traiter des données dont la topologie se conforme
 à une structure de grille n-dimensionnelle. Dans le cas de données 1D séquentielles, d'autres réseaux per-
 formants ont été développés : les réseaux récurrents.
-7-
 PARTIE PRATIQUE
 A l'aide du notebook fourni, réalisez le réseau convolutif de la figure 7-12.
 La fonction de perte utilisée est l'entropie croisée et l'algorithme d'optimisation ADAM.
-
-## Page 19
-
-[1] Y. Le Cun, B. Boser, J. S. Denker, R. E. Howard, W. Habbard, L. D. Jackel, and D. Henderson.
-Advances in neural information processing systems 2. chapter Handwritten Digit Recognition with a
-Back-propagation Network, pages 396–404. Morgan Kaufmann Publishers Inc., San Francisco, CA,
-USA, 1990.
-[2] L.A. Gatys, A.S. Ecker, and M. Bethge. A neural algorithm of artistic style. CoRR, abs/1508.06576,
-2015.
-[3] R. Girshick, J. Donahue, T. Darrell, and J. Malik. Rich feature hierarchies for accurate object detection
-and semantic segmentation. In 2014 IEEE Conference on Computer Vision and Pattern Recognition
-(CVPR), volume 00, pages 580–587, June 2014.
-[4] Xavier Glorot and Yoshua Bengio. Understanding the difficulty of training deep feedforward neural
-networks. In In Proceedings of the International Conference on Artificial Intelligence and Statistics
-(AISTATS'10). Society for Artificial Intelligence and Statistics, 2010.
-[5] Xavier Glorot, Antoine Bordes, and Yoshua Bengio. Deep sparse rectifier neural networks. In Geof-
-frey J. Gordon, David B. Dunson, and Miroslav Dud ˜Ak, editors, AISTATS, volume 15 of JMLR
-Proceedings, pages 315–323. JMLR.org, 2011.
-[6] K. He, G. Gkioxari, P. Dollár, and R. B. Girshick. Mask R-CNN. CoRR, abs/1703.06870, 2017.
-[7] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recog-
-nition. CoRR, abs/1512.03385, 2015.
-[8] Sergey Ioffe and Christian Szegedy. Batch normalization : Accelerating deep network training by
-reducing internal covariate shift. In Francis R. Bach and David M. Blei, editors, ICML, volume 37 of
-JMLR Workshop and Conference Proceedings, pages 448–456. JMLR.org, 2015.
-[9] Vinod Nair and Geoffrey E. Hinton. Rectified linear units improve restricted boltzmann machines. In
-Johannes F ˜A¼rnkranz and Thorsten Joachims, editors, ICML, pages 807–814. Omnipress, 2010.
-[10] Sinno Jialin Pan and Qiang Yang. A survey on transfer learning. IEEE Trans. on Knowl. and Data
-Eng., 22(10) :1345–1359, October 2010.
-[11] Ramprasaath R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam, Devi Parikh,
-and Dhruv Batra. Grad-cam : Visual explanations from deep networks via gradient-based localization.
-In ICCV, pages 618–626. IEEE Computer Society, 2017.
-[12] Jason Yosinski, Jeff Clune, Anh Mai Nguyen, Thomas J. Fuchs, and Hod Lipson. Understanding
-neural networks through deep visualization. CoRR, abs/1506.06579, 2015.
-[13] Matthew D. Zeiler and Rob Fergus. Visualizing and understanding convolutional networks. CoRR,
-abs/1311.2901, 2013.
-[14] Han Zhang, Tao Xu, Hongsheng Li, Shaoting Zhang, Xiaolei Huang, Xiaogang Wang, and Dimi-
-tris N. Metaxas. Stackgan : Text to photo-realistic image synthesis with stacked generative adversarial
-networks. CoRR, abs/1612.03242, 2016.

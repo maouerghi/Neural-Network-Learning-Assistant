@@ -6,13 +6,13 @@ L'autograd est le cœur de PyTorch. Il trace automatiquement les opérations sur
 
 PyTorch construit un **graphe de calcul dynamique** (computational graph) à la volée :
 
-1. Quand tu crées un tensor avec `requires_grad=True`, PyTorch "écoute" toutes les opérations
+1. Quand tu crées un tensor avec ` requires_grad=True`, PyTorch "écoute" toutes les opérations
 2. Chaque opération crée un nœud dans le graphe
-3. `backward()` parcourt le graphe en sens inverse pour calculer les dérivées (chaîne de dérivation)
+3. ` backward()` parcourt le graphe en sens inverse pour calculer les dérivées (chaîne de dérivation)
 
 ### Activation de requires_grad
 
-```python
+``` python
 import torch
 
 # Créer un tensor qui track les gradients
@@ -33,7 +33,7 @@ with torch.no_grad():
 
 ### Construction du graphe de calcul
 
-```python
+``` python
 x = torch.tensor([2.0], requires_grad=True)
 y = torch.tensor([3.0], requires_grad=True)
 
@@ -56,7 +56,7 @@ print(f"x.grad_fn: {x.grad_fn}") # None (x est un leaf)
 
 ### Backward Pass et Computation des Gradients
 
-```python
+``` python
 x = torch.tensor([2.0], requires_grad=True)
 y = torch.tensor([3.0], requires_grad=True)
 
@@ -82,7 +82,7 @@ print(f"y.grad: {y.grad}") # d(loss)/dy
 
 PyTorch utilise un graphe **dynamique** contrairement à TensorFlow 1.x :
 
-```python
+``` python
 def forward(x, y):
  z = x * y
  w = z + x
@@ -103,7 +103,7 @@ w2 = forward(x2, y2) # Nouveau graphe créé automatiquement
 
 ## Pratique: Training Loop simple
 
-```python
+``` python
 import torch
 import torch.nn as nn
 
@@ -123,19 +123,19 @@ for epoch in range(10):
  # Forward pass
  y_pred = model(X)
  loss = criterion(y_pred, y)
-
+ 
  # Backward pass - IMPORTANT
  optimizer.zero_grad() # Réinitialiser les gradients
  loss.backward() # Calculer les nouveaux gradients
  optimizer.step() # Mettre à jour les poids
-
+ 
  if (epoch + 1) % 2 == 0:
  print(f"Epoch {epoch+1}, Loss: {loss.item():.4f}")
 ```
 
 ### Pourquoi òptimizer.zero_grad()` ?
 
-```python
+``` python
 # SANS zero_grad() - Gradients s'accumulent
 x = torch.tensor([2.0], requires_grad=True)
 optimizer = torch.optim.SGD([x], lr=0.01)
@@ -161,7 +161,7 @@ for i in range(3):
 
 ### torch.no_grad() pour l'inférence
 
-```python
+``` python
 model = nn.Linear(10, 1)
 
 # Inférence - pas besoin de gradients
@@ -177,7 +177,7 @@ def inference(x):
 
 ### detach() pour casser le graphe
 
-```python
+``` python
 x = torch.tensor([2.0], requires_grad=True)
 y = x * 3
 
@@ -196,7 +196,7 @@ z2 = y.detach() + 1
 
 ### retain_graph pour backward multiples
 
-```python
+``` python
 x = torch.randn(1, requires_grad=True)
 y = x ** 2
 z = x ** 3
@@ -218,7 +218,7 @@ z.backward() # ✓ Fonctionne
 
 ### 1. In-place operations
 
-```python
+``` python
 x = torch.tensor([2.0], requires_grad=True)
 y = x * 2
 y += 1 # Erreur ! In-place sur y qui a requires_grad=True
@@ -229,27 +229,27 @@ y = y + 1
 
 ### 2. Integer types ne supportent pas requires_grad
 
-```python
+``` python
 x = torch.tensor([1, 2, 3], dtype=torch.int32, requires_grad=True)
 # RuntimeError: only Tensors of floating point dtype can require gradients
 ```
 
 ### 3. Gradient accumulation accidentelle
 
-```python
+``` python
 for epoch in range(10):
  y = model(X)
  loss = criterion(y, y_true)
  loss.backward()
  # OUBLI: optimizer.zero_grad()
  optimizer.step()
-
+ 
 # Les gradients s'accumulent, poids ne se mettent à jour correctement
 ```
 
 ### 4. Détacher des tensors par erreur
 
-```python
+``` python
 x = torch.randn(1, requires_grad=True)
 y = x.clone() # Clone détache par défaut (ou garde requires_grad?)
 z = y ** 2
@@ -263,13 +263,13 @@ y = x.detach()
 
 ## Cas avancé: Gradients personnalisés
 
-```python
+``` python
 class MyFunction(torch.autograd.Function):
  @staticmethod
  def forward(ctx, x):
  ctx.save_for_backward(x)
  return x ** 2
-
+ 
  @staticmethod
  def backward(ctx, grad_output):
  x, = ctx.saved_tensors

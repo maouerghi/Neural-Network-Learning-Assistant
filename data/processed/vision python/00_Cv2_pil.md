@@ -1,19 +1,19 @@
 ## 1. Installation
 
 ### OpenCV
-```bash
+``` bash
 pip install opencv-python
 # ou pour plus de fonctionnalités
 pip install opencv-contrib-python
 ```
 
 ### PIL/Pillow
-```bash
+``` bash
 pip install Pillow
 ```
 
 ### Imports basiques
-```python
+``` python
 import cv2
 import numpy as np
 from PIL import Image
@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 ## 2. Charger et afficher des images
 
 ### Avec OpenCV (BGR par défaut)
-```python
+``` python
 import cv2
 import matplotlib.pyplot as plt
 
@@ -46,7 +46,7 @@ print(f"Min: {img.min()}, Max: {img.max()}")
 ```
 
 ### Avec PIL (format RGB natif)
-```python
+``` python
 from PIL import Image
 import matplotlib.pyplot as plt
 
@@ -71,7 +71,7 @@ print(f"Array shape: {img_array.shape}")
 ## 3. Redimensionner les images
 
 ### OpenCV
-```python
+``` python
 import cv2
 
 img = cv2.imread('image.jpg')
@@ -92,7 +92,7 @@ img_resized = cv2.resize(img, (224, 224), interpolation=cv2.INTER_AREA) # Pour r
 ```
 
 ### PIL
-```python
+``` python
 from PIL import Image
 
 img = Image.open('image.jpg')
@@ -107,7 +107,7 @@ img_resized = img.resize((224, 224), Image.LANCZOS)
 ## 4. Normaliser les pixels
 
 ### Pour Deep Learning
-```python
+``` python
 import numpy as np
 
 # Normaliser entre 0 et 1
@@ -122,7 +122,7 @@ img_normalized = (img_normalized - mean) / std
 ## 5. Augmentation de données avec OpenCV
 
 ### Rotation
-```python
+``` python
 import cv2
 import numpy as np
 
@@ -140,7 +140,7 @@ img_rotated = cv2.warpAffine(img, rotation_matrix, (width, height))
 ```
 
 ### Flip (retournement)
-```python
+``` python
 # Retournement horizontal
 img_flipped_h = cv2.flip(img, 1)
 
@@ -152,7 +152,7 @@ img_flipped_d = cv2.flip(img, -1)
 ```
 
 ### Décalage (translation)
-```python
+``` python
 import cv2
 import numpy as np
 
@@ -169,7 +169,7 @@ img_shifted = cv2.warpAffine(img, translation_matrix, (width, height))
 ```
 
 ### Zoom
-```python
+``` python
 import cv2
 
 height, width = img.shape[:2]
@@ -187,7 +187,7 @@ img_zoomed = img_zoomed[start_y:start_y+height, start_x:start_x+width]
 ```
 
 ### Bruit (Gaussian)
-```python
+``` python
 import cv2
 import numpy as np
 
@@ -197,7 +197,7 @@ img_noisy = np.clip(img_noisy, 0, 255).astype('uint8')
 ```
 
 ### Flou (Blur)
-```python
+``` python
 import cv2
 
 # Gaussian Blur
@@ -210,7 +210,7 @@ img_motion = cv2.blur(img, (kernel_size, kernel_size))
 ```
 
 ### Ajustement de contraste et luminosité
-```python
+``` python
 import cv2
 import numpy as np
 
@@ -225,7 +225,7 @@ img_adjusted = cv2.convertScaleAbs(img * alpha + beta)
 ## 6. Charger des datasets d'images
 
 ### Charger depuis un dossier
-```python
+``` python
 import os
 import cv2
 import numpy as np
@@ -264,7 +264,7 @@ print(f"Loaded {X.shape[0]} images with shape {X.shape}")
 ```
 
 ### Avec augmentation de données
-```python
+``` python
 import os
 import cv2
 import numpy as np
@@ -323,7 +323,7 @@ print(f"Loaded {X.shape[0]} images (with augmentation)")
 ## 7. Detecter les objets (détection basique)
 
 ### Edge Detection (Canny)
-```python
+``` python
 import cv2
 
 img = cv2.imread('image.jpg')
@@ -338,7 +338,7 @@ plt.show()
 ```
 
 ### Détection de contours
-```python
+``` python
 import cv2
 
 img = cv2.imread('image.jpg')
@@ -357,7 +357,7 @@ plt.show()
 
 ## 8. Exemple complet : Pipeline de traitement
 
-```python
+``` python
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
@@ -419,7 +419,7 @@ X_train, X_test, y_train, y_test, classes = preprocess_dataset('data/banana_sush
 
 ## 9. Afficher des grilles d'images
 
-```python
+``` python
 import matplotlib.pyplot as plt
 
 def plot_image_grid(images, labels, class_names, rows=3, cols=3):

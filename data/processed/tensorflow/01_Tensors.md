@@ -1,6 +1,6 @@
 ## Concept Fondamental: tf.keras.Model
 
-`tf.keras.Modelèst la classe de base pour tous les modèles TensorFlow. Elle gère automatiquement :
+` tf.keras.Modelèst la classe de base pour tous les modèles TensorFlow. Elle gère automatiquement :
 - Les paramètres entraînables
 - L'état du modèle (training vs evaluation)
 - Le mouvement vers GPU/TPU
@@ -9,7 +9,7 @@
 
 ### Structure d'un Modèle simple
 
-```python
+``` python
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
@@ -38,17 +38,17 @@ print(output.shape) # (32, 2)
 
 ### Points clés
 
-1. **`super().__init__()`** - Initialise la classe parent
-2. **`self.couches`** - Les couches sont des attributs de la classe
-3. **`call()`** - Définit comment les données circulent
-4. **`trainingàrgument** - Important pour Dropout, BatchNorm
-5. **Appel** - `model(x)àppelle automatiquement `call(x)`
+1. **` super().__init__()`** - Initialise la classe parent
+2. **` self.couches`** - Les couches sont des attributs de la classe
+3. **` call()`** - Définit comment les données circulent
+4. **` trainingàrgument** - Important pour Dropout, BatchNorm
+5. **Appel** - ` model(x)àppelle automatiquement ` call(x)`
 
 ## Couches courantes (keras.layers.*)
 
 ### Couches linéaires
 
-```python
+``` python
 # Affine/Dense
 fc = layers.Dense(units=20, input_shape=(10,))
 # Input: (batch, 10) → Output: (batch, 20)
@@ -69,7 +69,7 @@ y = lazy_fc(x) # Input_shape déduit = 10
 
 ### Activations
 
-```python
+``` python
 # ReLU
 activation = layers.ReLU()
 # Ou dans Dense: activation='relu'
@@ -99,7 +99,7 @@ fc = layers.Dense(64, activation=custom_activation)
 
 ### Dropout pour régularisation
 
-```python
+``` python
 # Dropout classique
 dropout = layers.Dropout(rate=0.5) # 50% des neurones désactivés
 # Important: Désactivé automatiquement en eval mode
@@ -129,7 +129,7 @@ y_eval = model(x, training=False) # Dropout inactif
 
 ### Batch Normalization
 
-```python
+``` python
 # Pour couches fully-connected
 bn = layers.BatchNormalization()
 
@@ -158,7 +158,7 @@ class Net(keras.Model):
 
 ## Modèles Plus Complexes: Bloc Résiduel (ResNet style)
 
-```python
+``` python
 class ConvBlock(keras.layers.Layer):
  """Conv → BatchNorm → ReLU"""
  def __init__(self, filters, kernel_size=3, stride=1):
@@ -212,7 +212,7 @@ print(y.shape) # (4, 32, 32, 64)
 
 ## Sequential pour modèles simples
 
-```python
+``` python
 # Au lieu d'une classe complète
 model = keras.Sequential([
  layers.Dense(64, activation='relu', input_shape=(10,)),
@@ -235,13 +235,11 @@ model.compile(
 
 # Entraîner
 model.fit(X_train, y_train, epochs=10, batch_size=32)
-```
-
-Limitation: Difficile pour architectures complexes ou avec branchements.
+``` Limitation: Difficile pour architectures complexes ou avec branchements.
 
 ## Training vs Evaluation Mode
 
-```python
+``` python
 model = keras.Sequential([
  layers.Dense(64, activation='relu'),
  layers.Dropout(0.5),
@@ -267,7 +265,7 @@ print(tf.reduce_mean((y1 - y2) ** 2)) # Non-zéro
 
 ### Pourquoi c'est important
 
-```python
+``` python
 # MAUVAIS - Gradients calculés en eval mode
 model.trainable = True # Mais training=False
 with tf.GradientTape() as tape:
@@ -289,7 +287,7 @@ y_val = model(val_data, training=False)
 
 ## Gestion des paramètres
 
-```python
+``` python
 model = keras.Sequential([
  layers.Dense(64, activation='relu', input_shape=(10,)),
  layers.Dense(10)
@@ -319,7 +317,7 @@ model.summary() # Affiche statistiques détaillées
 
 ## Sauvegarde et Chargement
 
-```python
+``` python
 model = keras.Sequential([
  layers.Dense(64, activation='relu', input_shape=(10,)),
  layers.Dense(2)
@@ -351,7 +349,7 @@ predictions = model(test_data, training=False)
 
 ## Functional API pour architectures complexes
 
-```python
+``` python
 # Pour modèles avec branchements
 inputs = keras.Input(shape=(10,))
 
@@ -380,7 +378,7 @@ y = model(x)
 
 ### 1. Oublier training argument
 
-```python
+``` python
 # MAUVAIS - training=None (défaut)
 y = model(x) # Dropout et BatchNorm comportement ambigu
 
@@ -391,7 +389,7 @@ y_eval = model(x, training=False) # Évaluation
 
 ### 2. Paramètres non enregistrés
 
-```python
+``` python
 # MAUVAIS - self.weight ne sera pas dans trainable_variables
 class BadNet(keras.Model):
  def __init__(self):
@@ -413,7 +411,7 @@ class GoodNet(keras.Model):
 
 ### 3. Appel de call() vs modèle()
 
-```python
+``` python
 # Les deux fonctionnent, mais:
 model = keras.Sequential([layers.Dense(10)])
 
@@ -424,7 +422,7 @@ y = model.call(x) # Fonctionne mais moins lisible
 
 ### 4. Build implicite
 
-```python
+``` python
 # Les couches Keras construisent le graphe sur premier call
 model = keras.Sequential([
  layers.Dense(64), # input_shape pas encore défini

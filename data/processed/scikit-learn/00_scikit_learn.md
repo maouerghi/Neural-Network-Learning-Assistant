@@ -3,7 +3,7 @@
 ### Modèles de classification disponibles
 
 #### Logistic Regression
-```python
+``` python
 from sklearn.linear_model import LogisticRegression
 
 clf = LogisticRegression(max_iter=1000, random_state=42)
@@ -12,7 +12,7 @@ y_pred = clf.predict(X_test)
 ```
 
 #### Support Vector Machine (SVM)
-```python
+``` python
 from sklearn.svm import SVC
 
 clf = SVC(kernel='rbf', C=1.0, random_state=42)
@@ -21,7 +21,7 @@ y_pred = clf.predict(X_test)
 ```
 
 #### Random Forest
-```python
+``` python
 from sklearn.ensemble import RandomForestClassifier
 
 clf = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
@@ -30,7 +30,7 @@ y_pred = clf.predict(X_test)
 ```
 
 #### Gradient Boosting
-```python
+``` python
 from sklearn.ensemble import GradientBoostingClassifier
 
 clf = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=42)
@@ -42,7 +42,7 @@ y_pred = clf.predict(X_test)
 
 Les pipelines permettent de chaîner le prétraitement et la classification :
 
-```python
+``` python
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
@@ -58,7 +58,7 @@ y_pred = pipeline.predict(X_test)
 
 ### Division train/test
 
-```python
+``` python
 from sklearn.model_selection import train_test_split
 
 X_train, X_test, y_train, y_test = train_test_split(
@@ -71,7 +71,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 ### Validation croisée
 
-```python
+``` python
 from sklearn.model_selection import cross_val_score
 
 scores = cross_val_score(
@@ -88,7 +88,7 @@ print(f"Accuracy: {scores.mean():.3f} (+/- {scores.std():.3f})")
 
 Proportion de prédictions correctes parmi toutes les prédictions.
 
-```python
+``` python
 from sklearn.metrics import accuracy_score
 
 accuracy = accuracy_score(y_test, y_pred)
@@ -102,7 +102,7 @@ print(f"Accuracy: {accuracy:.3f}")
 **Precision** : Parmi les cas prédits positifs, combien sont réellement positifs ?
 **Recall** : Parmi les cas positifs réels, combien ont été correctement détectés ?
 
-```python
+``` python
 from sklearn.metrics import precision_score, recall_score
 
 precision = precision_score(y_test, y_pred, average='weighted')
@@ -122,7 +122,7 @@ print(f"Recall: {recall:.3f}")
 
 Moyenne harmonique entre precision et recall. Balance entre les deux.
 
-```python
+``` python
 from sklearn.metrics import f1_score
 
 f1 = f1_score(y_test, y_pred, average='weighted')
@@ -138,7 +138,7 @@ print(f"F1-Score: {f1:.3f}")
 
 Montre les erreurs de classification détaillées.
 
-```python
+``` python
 from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -155,15 +155,14 @@ plt.show()
 
 Résumé complet de toutes les métriques.
 
-```python
+``` python
 from sklearn.metrics import classification_report
 
 print(classification_report(y_test, y_pred, target_names=['Banana', 'Sushi']))
 ```
 
 **Résultat typique** :
-```
- precision recall f1-score support
+``` precision recall f1-score support
 
  Banana 0.92 0.89 0.90 100
  Sushi 0.88 0.91 0.90 100
@@ -177,7 +176,7 @@ weighted avg 0.90 0.90 0.90 200
 
 Évalue la capacité du modèle à discriminer les classes.
 
-```python
+``` python
 from sklearn.metrics import roc_auc_score, roc_curve
 import matplotlib.pyplot as plt
 
@@ -196,7 +195,7 @@ plt.show()
 
 ## 3. Exemple complet : Classification avec Évaluation
 
-```python
+``` python
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -241,7 +240,7 @@ plt.show()
 
 ## 4. Bonnes pratiques
 
-1. **Toujours utiliser stratified split** avec `stratify=y` pour classes déséquilibrées
+1. **Toujours utiliser stratified split** avec ` stratify=y` pour classes déséquilibrées
 2. **Standardiser les données** avant classification (StandardScaler, MinMaxScaler)
 3. **Valider avec cross-validation** plutôt que train/test unique
 4. **Comparer avec une baseline** : utiliser DummyClassifier pour référence
@@ -250,7 +249,7 @@ plt.show()
 
 ## 5. Baseline de référence
 
-```python
+``` python
 from sklearn.dummy import DummyClassifier
 
 # Baseline : prédiction aléatoire

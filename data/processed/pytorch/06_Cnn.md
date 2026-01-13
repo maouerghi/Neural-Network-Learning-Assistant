@@ -2,7 +2,7 @@
 
 ### Conv2d: La couche fondamentale
 
-```python
+``` python
 import torch
 import torch.nn as nn
 
@@ -31,8 +31,7 @@ conv_dilated = nn.Conv2d(3, 64, kernel_size=3, padding=1, dilation=2)
 
 ### Calcul des dimensions
 
-```
-H_out = (H_in + 2*padding - dilation*(kernel_size-1) - 1) / stride + 1
+``` H_out = (H_in + 2*padding - dilation*(kernel_size-1) - 1) / stride + 1
 W_out = (W_in + 2*padding - dilation*(kernel_size-1) - 1) / stride + 1
 
 Exemple: H_in=32, kernel=3, padding=1, stride=1
@@ -44,7 +43,7 @@ H_out = (32 + 0 - 1 - 1) / 2 + 1 = 15 (down)
 
 ### Pooling
 
-```python
+``` python
 # Max pooling
 maxpool = nn.MaxPool2d(kernel_size=2, stride=2)
 # (batch, 64, 32, 32) → (batch, 64, 16, 16)
@@ -59,7 +58,7 @@ global_avg = nn.AdaptiveAvgPool2d(output_size=1)
 
 ## Architecture CNN simple: LeNet
 
-```python
+``` python
 class LeNet(nn.Module):
  def __init__(self, num_classes=10):
  super().__init__()
@@ -104,7 +103,7 @@ print(y.shape) # (4, 10)
 
 ## Modern Architecture: ResNet Block
 
-```python
+``` python
 class ConvBlock(nn.Module):
  """Conv → BatchNorm → ReLU"""
  def __init__(self, in_channels, out_channels, kernel_size=3, stride=1):
@@ -159,7 +158,7 @@ print(y.shape) # (4, 128, 16, 16)
 
 ## Transfer Learning avec Modèles Pré-entraînés
 
-```python
+``` python
 import torchvision.models as models
 
 # Charger un modèle pré-entraîné sur ImageNet
@@ -190,7 +189,7 @@ optimizer = optim.SGD([
 
 ## Data Augmentation pour Vision
 
-```python
+``` python
 from torchvision import transforms
 
 # Augmentation aggressive pour training
@@ -221,7 +220,7 @@ auto_transform = transforms.Compose([
 
 ## Evaluation Vision: Metrics
 
-```python
+``` python
 from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 import numpy as np
 
@@ -262,7 +261,7 @@ print(f"F1 Score: {metrics['f1']:.4f}")
 
 ## Multi-GPU avec DataParallel
 
-```python
+``` python
 model = LeNet()
 
 # Simple multi-GPU
@@ -279,7 +278,7 @@ model.module.load_state_dict(state_dict) # Ou sans DataParallel d'abord
 
 ## Visualisation de Feature Maps
 
-```python
+``` python
 import matplotlib.pyplot as plt
 
 def visualize_feature_maps(model, x, layer_name):
@@ -319,7 +318,7 @@ visualize_feature_maps(model, x, 'conv1')
 
 ### 1. Oublier de normaliser les images
 
-```python
+``` python
 # MAUVAIS - Images dans [0, 255]
 transform = transforms.ToTensor()
 # ToTensor() divise par 255 mais pas de normalize
@@ -334,7 +333,7 @@ transform = transforms.Compose([
 
 ### 2. Différente augmentation train/val
 
-```python
+``` python
 # MAUVAIS
 transform = transforms.Compose([
  transforms.RandomCrop(32), # Training et validation !
@@ -364,7 +363,7 @@ val_loader = DataLoader(val_dataset, transform=val_transform)
 
 ### 3. Input channels mismatch
 
-```python
+``` python
 # MAUVAIS - Chaîner modèles RGB+Gray
 model_rgb = models.resnet50() # Expect 3 channels
 model_gray = models.resnet50(pretrained=True) # Expect 3 channels mais train sur gray

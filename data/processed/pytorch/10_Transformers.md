@@ -15,7 +15,7 @@ Les Transformers (Attention Is All You Need, 2017) ont révolutionné NLP et vis
 
 ### Self-Attention Multi-Head
 
-```python
+``` python
 import torch
 import torch.nn as nn
 
@@ -26,21 +26,21 @@ class SimpleAttention(nn.Module):
  self.query = nn.Linear(hidden_size, hidden_size)
  self.key = nn.Linear(hidden_size, hidden_size)
  self.value = nn.Linear(hidden_size, hidden_size)
-
+ 
  def forward(self, x):
  # x: (batch, seq_len, hidden_size)
  Q = self.query(x) # (batch, seq_len, hidden_size)
  K = self.key(x) # (batch, seq_len, hidden_size)
  V = self.value(x) # (batch, seq_len, hidden_size)
-
+ 
  # Scaled dot-product attention
  scores = torch.bmm(Q, K.transpose(1, 2)) / (self.hidden_size ** 0.5)
  # (batch, seq_len, seq_len)
-
+ 
  attention_weights = torch.softmax(scores, dim=-1)
  output = torch.bmm(attention_weights, V)
  # (batch, seq_len, hidden_size)
-
+ 
  return output, attention_weights
 
 # Multi-head attention (PyTorch built-in)
@@ -58,11 +58,11 @@ attn_output, attn_weights = multihead_attn(x, x, x) # Self-attention
 
 ### Transformer Block complet
 
-```python
+``` python
 class TransformerBlock(nn.Module):
  def __init__(self, hidden_size=768, num_heads=12, ff_size=3072, dropout=0.1):
  super().__init__()
-
+ 
  # Multi-head attention
  self.attention = nn.MultiheadAttention(
  embed_dim=hidden_size,
@@ -70,7 +70,7 @@ class TransformerBlock(nn.Module):
  dropout=dropout,
  batch_first=True
  )
-
+ 
  # Feed-forward network
  self.ff = nn.Sequential(
  nn.Linear(hidden_size, ff_size),
@@ -78,26 +78,26 @@ class TransformerBlock(nn.Module):
  nn.Linear(ff_size, hidden_size),
  nn.Dropout(dropout)
  )
-
+ 
  # Layer normalization
  self.norm1 = nn.LayerNorm(hidden_size)
  self.norm2 = nn.LayerNorm(hidden_size)
-
+ 
  self.dropout = nn.Dropout(dropout)
-
+ 
  def forward(self, x, mask=None):
  # x: (batch, seq_len, hidden_size)
-
+ 
  # Multi-head attention with residual
  attn_output, _ = self.attention(x, x, x, attn_mask=mask)
  x = x + self.dropout(attn_output)
  x = self.norm1(x)
-
+ 
  # Feed-forward with residual
  ff_output = self.ff(x)
  x = x + self.dropout(ff_output)
  x = self.norm2(x)
-
+ 
  return x
 
 # Stack multiple blocks
@@ -108,7 +108,7 @@ class TransformerEncoder(nn.Module):
  TransformerBlock(hidden_size, num_heads)
  for _ in range(num_layers)
  ])
-
+ 
  def forward(self, x):
  for layer in self.layers:
  x = layer(x)
@@ -119,7 +119,7 @@ class TransformerEncoder(nn.Module):
 
 ### BERT (Bidirectional Encoder Representations)
 
-```python
+``` python
 from transformers import AutoTokenizer, AutoModel
 import torch
 
@@ -138,7 +138,7 @@ inputs = tokenizer(text, return_tensors="pt", padding=True)
 # Forward pass
 with torch.no_grad():
  outputs = model(**inputs)
-
+ 
 # Outputs
 last_hidden_state = outputs.last_hidden_state # (1, seq_len, 768)
 pooled_output = outputs.pooler_output # (1, 768) - [CLS] token
@@ -146,7 +146,7 @@ pooled_output = outputs.pooler_output # (1, 768) - [CLS] token
 
 ### Fine-tuning BERT pour Text Classification
 
-```python
+``` python
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from torch.utils.data import DataLoader, Dataset
 
@@ -156,14 +156,14 @@ class TextClassificationDataset(Dataset):
  self.labels = labels
  self.tokenizer = tokenizer
  self.max_length = max_length
-
+ 
  def __len__(self):
  return len(self.texts)
-
+ 
  def __getitem__(self, idx):
  text = self.texts[idx]
  label = self.labels[idx]
-
+ 
  # Tokenize
  encoding = self.tokenizer(
  text,
@@ -172,7 +172,7 @@ class TextClassificationDataset(Dataset):
  truncation=True,
  return_tensors='pt'
  )
-
+ 
  return {
  'input_ids': encoding['input_ids'].squeeze(),
  'attention_mask': encoding['attention_mask'].squeeze(),
@@ -208,24 +208,24 @@ for epoch in range(3):
  attention_mask=batch['attention_mask'],
  labels=batch['labels']
  )
-
+ 
  loss = outputs.loss
-
+ 
  # Backward
  optimizer.zero_grad()
  loss.backward()
-
+ 
  # Gradient clipping (important pour transformers)
  torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-
+ 
  optimizer.step()
-
+ 
  print(f"Loss: {loss.item():.4f}")
 ```
 
 ### GPT-2 pour Text Generation
 
-```python
+``` python
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 
 # Charger GPT-2
@@ -252,7 +252,7 @@ print(generated_text)
 
 ### Vision Transformers (ViT)
 
-```python
+``` python
 from transformers import AutoImageProcessor, AutoModelForImageClassification
 from PIL import Image
 import requests
@@ -284,7 +284,7 @@ print(f"Predicted class: {predicted_class}")
 
 ### 1. Attention Mask oublié
 
-```python
+``` python
 # MAUVAIS - Pas de masque pour padding
 inputs = tokenizer(["Short text", "Much longer text here"],
  padding=True, return_tensors='pt')
@@ -304,7 +304,7 @@ outputs = model(**inputs)
 
 ### 2. Batch normalization en eval mode
 
-```python
+``` python
 # MAUVAIS - Évaluer en train mode
 model.train()
 predictions = model(test_data) # Dropout actif, BatchNorm uses batch stats
@@ -317,7 +317,7 @@ with torch.no_grad():
 
 ### 3. Token limit dépassé
 
-```python
+``` python
 # MAUVAIS - Texte trop long
 text = "Very " * 10000 + "long text"
 inputs = tokenizer(text, return_tensors='pt')
@@ -334,7 +334,7 @@ inputs = tokenizer(
 
 ### 4. Device mismatch avec batches
 
-```python
+``` python
 # MAUVAIS
 model = model.to('cuda')
 for batch in loader:
@@ -350,7 +350,7 @@ for batch in loader:
 
 ## Pratique: Pipeline complet pour Sentiment Analysis
 
-```python
+``` python
 from transformers import pipeline
 
 # Option 1: Utiliser la pipeline (highest-level API)
@@ -375,12 +375,12 @@ class SentimentDataset(Dataset):
  return_tensors='pt'
  )
  self.labels = torch.tensor(labels)
-
+ 
  def __getitem__(self, idx):
  item = {key: val[idx] for key, val in self.encodings.items()}
  item['labels'] = self.labels[idx]
  return item
-
+ 
  def __len__(self):
  return len(self.labels)
 
@@ -405,20 +405,20 @@ model.train()
 for epoch in range(3):
  for batch in loader:
  optimizer.zero_grad()
-
+ 
  batch = {k: v.to('cuda') for k, v in batch.items()}
  outputs = model(**batch)
  loss = outputs.loss
-
+ 
  loss.backward()
  optimizer.step()
-
+ 
  print(f"Loss: {loss.item():.4f}")
 ```
 
 ## Performance Tips
 
-```python
+``` python
 # 1. Utiliser modèles distillés (plus rapides, moins mémoire)
 model = AutoModel.from_pretrained("distilbert-base-uncased") # 40% plus rapide
 
@@ -433,7 +433,7 @@ for batch in loader:
  with autocast():
  outputs = model(**batch)
  loss = outputs.loss
-
+ 
  scaler.scale(loss).backward()
  scaler.unscale_(optimizer)
  scaler.step(optimizer)
@@ -444,9 +444,9 @@ accumulation_steps = 4
 for i, batch in enumerate(loader):
  outputs = model(**batch)
  loss = outputs.loss / accumulation_steps
-
+ 
  loss.backward()
-
+ 
  if (i + 1) % accumulation_steps == 0:
  optimizer.step()
  optimizer.zero_grad()
