@@ -331,8 +331,3 @@ ner un transformer pendant cette séance. Bien que la couche tfm.nlp.layers.Tran
 existe dans la version 2.13 de Tensorflow, on se propose donc ici d'implémenter un Transformer de bout en
 bout, et plus particulièrement le travail séminal sur ce sujet [1] (figure 5-1)
 FIGURE 5-1 – Architecture proposée dans [1]
-
-[1] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Ł ukasz
-Kaiser, and Illia Polosukhin. Attention is all you need. In I. Guyon, U. Von Luxburg, S. Bengio,
-H. Wallach, R. Fergus, S. Vishwanathan, and R. Garnett, editors, Advances in Neural Information
-Processing Systems, volume 30. Curran Associates, Inc., 2017.
