@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-01-24T13:58:30.460423",
+  "model": "paraphrase-multilingual-MiniLM-L12-v2",
+  "embedding_dimension": 384,
+  "total_chunks": 252,
+  "collection_name": "rag_documents",
+  "database_path": "..\\data\\chroma_db",
+  "carbon_emissions": {
+    "embedding_generation_kg": 3.5351988910514154e-05,
+    "storage_kg": 0.0003828357827487365,
+    "total_kg": 0.00041818777165925064
+  },
+  "cache": {
+    "enabled": true,
+    "size": 0,
+    "file": null
+  }
+}
