@@ -1,0 +1,121 @@
+# ============================================================================
+# .gitignore - RAG TUTEUR IA
+# ============================================================================
+
+# Environnements virtuels
+venv/
+venv_rag/
+env/
+ENV/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+.jupyter/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Data (IMPORTANT: ne pas commiter les données!)
+data/processed/
+data/chunks/*.json
+data/chunks/*.csv
+data/chroma_db/
+data/cache/
+data/carbon/
+data/metrics/
+
+# Garder la structure des dossiers mais pas le contenu
+!data/processed/.gitkeep
+!data/chunks/.gitkeep
+!data/chroma_db/.gitkeep
+!data/cache/.gitkeep
+!data/carbon/.gitkeep
+!data/metrics/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Models (si vous sauvegardez des modèles)
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.pb
+
+# Large files
+*.zip
+*.tar.gz
+*.rar
+
+# Secrets
+.env
+.env.local
+secrets.json
+config.local.py
+
+# Ollama (si installé localement)
+.ollama/
+
+# CodeCarbon
+emissions.csv
+*.emissions
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ============================================================================
+# EXCEPTIONS - Fichiers à TOUJOURS commiter
+# ============================================================================
+
+# Configuration
+!config.py
+!requirements.txt
+
+# Documentation
+!README.md
+!*.md
+
+# Notebooks (code seulement, pas les outputs)
+!notebooks/*.ipynb
+
+# Scripts
+!scripts/*.py
+
+# Structure du projet
+!.gitkeep
