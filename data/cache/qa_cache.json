@@ -1,6 +1,6 @@
 {
-  "c9f3676401b830eda6e0fa3b54f5a9f9": {
-    "answer": "```python\nimport torch\nfrom torch import nn, optim\n# Importing the dataset and data loader from utils file in your project directory. (Assuming you have a DataLoader)\ndevice = 'cuda' if torch.cuda.is_available() else 'cpu'  # Check for CUDA availability on device to speed up computations, otherwise use CPU as default\nclass Net(nn.Module):  \n    def __init__(self):    \n        super().__init__()     \n         self.conv1 = nn.Conv2d(3,6 ,5)  # Input channels = 3 (RGB), Output Channels=6 and kernel size= 5x5 in Convolutional Layer  \n         self.pool = nn.MaxPool2d(2,2)   \n         self.conv2 =nn.Conv2d(6 ,16 , 5 ) # Input channels = 3 (RGB), Output Channels=16 and kernel size= 5x5 in Convolutional Layer  \n        ......    \n       ...     \n# Complete the rest of your CNN model definition here...   \n         self.fc = nn.Linear(7*7*20, 10) # Assuming input to fully connected layer is a flattened feature map from convolutional layers (3 * 5 = 15), and output size=10  \n     def forward(self , x):    ......      return self.fc(x)       ...        \nnet = Net()       \ncriterion = nn.CrossEntropyLoss() # Define the loss function as Cross Entropy Loss for classification task  (Assuming Softmax is used in last layer of CNN by default, if not then define accordingly.)  \noptimizer =  optim.SGD(net.parameters(), lr=0.01)    ......     return net , criterion , optimizer # Return the network model and loss function for training  (Assuming Sequential Optimization is used here as it's a common practice in CNN.)  \n```        \nThis code will create your Convolutional Neural Network using PyTorch. You need to replace '......', etc., with actual implementation details based on the problem you are trying to solve (classification, regression). Also note that this is just an example and may not work perfectly for all datasets or problems due to variations in data preprocessing steps like normalization/standardization of input images which can be done as per requirement.",
+  "21c2ce3f08524db058b2f0785d6e66e8": {
+    "answer": "Pour créer un CNN en PyTorch, tu dois d'abord importer la bibliothèque nécessaire et définir les paramètres du modèle. Voici un exemple minimal de code pour un réseau convolutif simple avec une structure similaire à LeNet-5 (1998) :\n\n```python\nimport torch\nfrom torch import nn\n\n# Hyperparameters\ninput_size = 32\nnum_filters = 6\nkernel_size = 5\npool_size = 2\n\nclass CNN(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.conv1 = nn.Conv2d(in_channels=1, out_channels=num_filters, kernel_size=kernel_size)\n        self.pool1 = nn.MaxPool2d(kernel_size=pool_size)\n        self.conv2 = nn.Conv2d(in_channels=num_filters, out_channels=16, kernel_size=kernel_size)\n        self.pool2 = nn.MaxPool2d(kernel_size=pool_size)\n        self.flatten = nn.Flatten()\n        self.fc1 = nn.Linear(input_size * input_size * 16, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n\n    def forward(self, x):\n        x = self.conv1(x)\n        x = F.relu(x)\n        x = self.pool1(x)\n        x = self.conv2(x)\n        x = F.relu(x)\n        x = self.pool2(x)\n        x = self.flatten(x)\n        x = self.fc1(x)\n        x = F.relu(x)\n        x = self.fc2(x)\n        x = F.relu(x)\n        return self.fc3(x)\n\nmodel = CNN()\noptimizer = torch.optim.Adam(model.parameters())\nloss_function = nn.CrossEntropyLoss()\n\n# Entraîner le modèle\ntrain_data, val_data = ... # charger les données d'apprentissage et de validation\nfor epoch in range(10):\n    for batch in train_data:\n        inputs, labels = batch\n        outputs = model(inputs)\n        loss = loss_function(outputs, labels)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n\n    # Evaluer le modèle sur les données de validation\n    val_loss = ... # calculer la perte sur les données de validation\n    print(f\"Epoch {epoch}: Val Loss: {val_loss}\")\n```\n\nCe code définit un réseau convolutif simple avec une structure similaire à LeNet-5. Il utilise des couches de convolution, pooling et densification pour extraire des caractéristiques d'images. Les fonctions `relu()` sont utilisées comme activation fonction.\n\nPour plus de détails sur les différentes couches et opérations du réseau, tu peux consulter les sources fournies dans le contexte documentaire.",
     "sources": [
       {
         "file": "03_Convolutional_Neural_Networks.md",
@@ -13,17 +13,17 @@
         "relevance": 0.5005477666854858
       }
     ],
-    "carbon_emissions": 3.160544413764637e-05,
+    "carbon_emissions": 0.0006035388510938112,
     "context_length": 1699,
     "num_sources": 2,
     "threshold": 0.5,
-    "session_id": "c0e81545",
+    "session_id": "1eb0e08d",
     "qa_cache_hit": false,
     "history_used": 0,
     "history_size": 0
   },
-  "e5d1db49013ce6ba7938a70dc65c57d9": {
-    "answer": "```python\nimport tensorflow as tf\nfrom tensorflow import keras\nfrom tensorflow.keras import layers, models\n# Dans le même espace que votre DataLoader pour résoudre les problèmes de dimensionnement des tenseurs TensorFlow 2+ nécessitent d'utiliser tf.data et lorsque vous avez besoin plusieurs batchs, utilisez le modèle Sequential\nmodel = models.Sequential() # Initialisation de notre réseau de neurones simple \n# Ajout des couches au modele : Dense (couche fully connected) et Activation ReLU pour les entrées, output_dim=10 indique que nous avons une sortie avec dimension 10. Cela signifie qu'on attend un vecteur de taille tenue à 10\nmodel.add(layers.Dense(64, activation = 'relu', input_shape =  (inputShape))) # Entrée du réseau neuronal : dimension des entrées correspondant aux dimensions d'entrées attendues par notre modèle  \n# Ajout de la couche cachère 1 et le biais dans les layers.Dense pour obtenir une sortie avec taille défini (2)    # Cela signifie qu’on attend un vecteur d'entrées à dimension 64, activation = 'relu',\nmodel.add(layers.Dense(10))  \n# Ajout de la couche cachère final et le biais dans les layers.Dense pour obtenir une sortie avec taille défini (2)    # Cela signifie qu’on attend un vecteur d'entrées à dimension 10, activation = 'softmax',\nmodel.add(layers.Dense(output_dim=numClasses))  ```python import tensorflow as tf from keras.models impor Sequential Model def buildModel(): model =  ... # construction de notre réseau neuronal  return model ``` python if __name__ == 'main':    trainAndEvaluate(buildmodel())",
+  "46d818ffc33f898d875be6d1062da76c": {
+    "answer": "Pour créer un CNN en TensorFlow, tu dois d'abord importer la bibliothèque nécessaire et définir les paramètres du modèle. Voici un exemple minimal de code pour un réseau convolutif simple avec une structure similaire à LeNet-5 (1998) : ```python\nimport tensorflow as tf\nfrom tensorflow import keras\nfrom tensorflow.keras import layers\n\nclass SimpleNet(tf.keras.Model):\n def __init__(self, hidden_size=64):\n super(SimpleNet, self).__init__()\n \n # Définir les couches\n self.dense1 = layers.Dense(hidden_size, activation='relu', \n input_shape=(10,))\n self.dense2 = layers.Dense(2)\n \n def call(self, x, training=None):\n # Définir le flow computationnel\n x = self.dense1(x)\n x = self.dense2(x)\n return x\n```\n\nCe code est similaire à celui présenté dans l'historique mais utilise TensorFlow plutôt que PyTorch.",
     "sources": [
       {
         "file": "01_Tensors.md",
@@ -36,11 +36,11 @@
         "relevance": 0.5585917234420776
       }
     ],
-    "carbon_emissions": 2.75390899457902e-05,
+    "carbon_emissions": 0.00020474649169535742,
     "context_length": 1184,
     "num_sources": 2,
     "threshold": 0.5,
-    "session_id": "c0e81545",
+    "session_id": "1eb0e08d",
     "qa_cache_hit": false,
     "history_used": 1,
     "history_size": 1

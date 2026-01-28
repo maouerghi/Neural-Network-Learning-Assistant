@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-01-24T13:58:30.460423",
+  "timestamp": "2026-01-28T10:27:34.302275",
   "model": "paraphrase-multilingual-MiniLM-L12-v2",
   "embedding_dimension": 384,
   "total_chunks": 252,
   "collection_name": "rag_documents",
   "database_path": "..\\data\\chroma_db",
   "carbon_emissions": {
-    "embedding_generation_kg": 3.5351988910514154e-05,
-    "storage_kg": 0.0003828357827487365,
-    "total_kg": 0.00041818777165925064
+    "embedding_generation_kg": 4.8734313638071004e-05,
+    "storage_kg": 5.4900792504317704e-05,
+    "total_kg": 0.00010363510614238871
   },
   "cache": {
     "enabled": true,
