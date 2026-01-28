@@ -1,138 +1,74 @@
-
 # api/app.py
-import os
+"""
+FastAPI RAG Chatbot with out-of-context detection
+Uses direct imports instead of notebook loading for reliability
+"""
+
 import time
 import uuid
-import threading
 from collections import deque
-from pathlib import Path
 from typing import Optional, List, Dict, Any
 
-import nbformat
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+import ollama
 
-# If you don't have sse-starlette installed, we will use StreamingResponse directly.
-# pip install fastapi uvicorn nbformat
+# Import RAG components (they initialize automatically on import)
+from rag_components import (
+    Config,
+    SYSTEM_PROMPT,
+    OUT_OF_CONTEXT_MESSAGE,
+    build_user_prompt_with_context,
+    relevance_checker,
+    advanced_search,
+    collection,
+)
 
-# --- Configure this to your notebook file that defines: Config, SYSTEM_PROMPT,
-#     search_system (AdvancedSearch), build_context(...)
-NOTEBOOK_PATH = Path("../notebooks/04_RAG.ipynb")  # <-- change to your path/name
-
-# -----------------------------
-# Load the .ipynb (include only pipeline cells; skip demo/tests)
-# -----------------------------
-class IpynbModule:
-    def __init__(self, path: Path):
-        self.path = path
-        self.mtime = 0.0
-        self.globals: Dict[str, Any] = {}
-        self._lock = threading.Lock()
-
-    def _should_execute_cell(self, source: str) -> bool:
-        keep_markers = [
-            "import ", "from ",
-            "class Config",
-            "SYSTEM_PROMPT", "def build_user_prompt",
-            "class SearchCache", "class AdvancedSearch",
-            "embedding_model = SentenceTransformer(",
-            "chromadb.PersistentClient(",
-            "collection = chroma_client.get_collection(",
-            "search_cache = SearchCache(",
-            "search_system = AdvancedSearch(",
-            "def build_context(",
-            # We will NOT rely on notebook's answer(); we’ll build a history-aware one here
-            # "def answer(",
-        ]
-        skip_markers = [
-            "print_response(", "🧪 TEST",
-            "result1 = answer(", "result2 = answer(", "result3 = answer(", "result4 = answer(", "result5 = answer(",
-            "test_search("
-        ]
-        if any(m in source for m in skip_markers):
-            return False
-        return any(m in source for m in keep_markers)
-
-    def load(self):
-        with self._lock:
-            # Ensure relative paths (../data/...) resolve as in the notebook
-            os.chdir(self.path.parent)
-            nb = nbformat.read(str(self.path), as_version=4)
-            g: Dict[str, Any] = {"__name__": "__main__", "__file__": str(self.path)}
-            for cell in nb.cells:
-                if cell.cell_type != "code":
-                    continue
-                src = cell.source or ""
-                if self._should_execute_cell(src):
-                    exec(src, g)
-            self.globals = g
-            self.mtime = self.path.stat().st_mtime
-
-    def get(self, name: str):
-        with self._lock:
-            return self.globals.get(name)
-
-    def maybe_reload(self):
-        try:
-            m = self.path.stat().st_mtime
-            if m > self.mtime:
-                self.load()
-        except FileNotFoundError:
-            pass
-
-ipynb = IpynbModule(NOTEBOOK_PATH)
-ipynb.load()
-
-def watch_notebook():
-    while True:
-        time.sleep(1.0)
-        ipynb.maybe_reload()
-
-threading.Thread(target=watch_notebook, daemon=True).start()
+print("✅ RAG components imported successfully!")
 
 # -----------------------------
 # FastAPI app
 # -----------------------------
-app = FastAPI(title="RAG Chatbot API (history + streaming)")
+app = FastAPI(title="RAG Chatbot API with out-of-context detection")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # tighten later
+    allow_origins=["*"],  # tighten in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # -----------------------------
-# In-memory session store (for demo/MVP)
+# In-memory session store
 # -----------------------------
-# conv_id -> {"messages": deque[{"role": "user"|"assistant", "content": str}], "summary": Optional[str], "updated": float}
 SESSIONS: Dict[str, Dict[str, Any]] = {}
-MAX_TURNS = 10                 # keep last N turns verbatim
-MAX_HISTORY_CHARS = 1500       # soft cap when injecting history
+MAX_TURNS = 10
+MAX_HISTORY_CHARS = 1500
 
 def get_session(conv_id: Optional[str]) -> str:
+    """Get or create a conversation session"""
     if conv_id and conv_id in SESSIONS:
         SESSIONS[conv_id]["updated"] = time.time()
         return conv_id
-    # create new
     new_id = str(uuid.uuid4())
-    SESSIONS[new_id] = {"messages": deque(maxlen=2*MAX_TURNS), "summary": None, "updated": time.time()}
+    SESSIONS[new_id] = {
+        "messages": deque(maxlen=2*MAX_TURNS),
+        "summary": None,
+        "updated": time.time()
+    }
     return new_id
 
 def format_history(conv_id: str) -> str:
-    """
-    Build a compact history block to give the LLM conversational context
-    WITHOUT polluting the retrieval query.
-    """
+    """Build compact history block for LLM context"""
     sess = SESSIONS.get(conv_id, {})
     messages = list(sess.get("messages", []))
     text_parts = []
-    # Optional running summary first
+    
     if sess.get("summary"):
         text_parts.append(f"[Résumé de la conversation]\n{sess['summary']}\n")
-    # Then recent turns
+    
     recent = []
     char_count = 0
     for m in reversed(messages):
@@ -141,8 +77,10 @@ def format_history(conv_id: str) -> str:
             break
         recent.append(line)
         char_count += len(line)
+    
     if recent:
         text_parts.append("[Historique récent]\n" + "".join(reversed(recent)))
+    
     return "\n".join(text_parts).strip()
 
 # -----------------------------
@@ -152,6 +90,7 @@ class Source(BaseModel):
     title: Optional[str] = None
     url: Optional[str] = None
     snippet: Optional[str] = None
+    relevance: Optional[float] = None
 
 class ChatRequest(BaseModel):
     message: str
@@ -163,152 +102,333 @@ class ChatResponse(BaseModel):
     answer: str
     sources: List[Source] = []
     conversation_id: str
+    is_out_of_context: bool = False
+    relevance_score: Optional[float] = None
+    reason: Optional[str] = None
 
+class RelevanceTestRequest(BaseModel):
+    question: str
+
+class RelevanceTestResponse(BaseModel):
+    is_relevant: bool
+    top_score: float
+    relevant_count: int
+    reason: str
+
+# -----------------------------
+# Endpoints
+# -----------------------------
 @app.get("/")
 def root():
-    return {"message": "RAG Chatbot API is running. See /docs for usage."}
+    return {
+        "message": "RAG Chatbot API with out-of-context detection is running.",
+        "docs": "/docs",
+        "health": "/health"
+    }
 
 @app.get("/health")
 def health():
-    answer_ok = True  # we build answers here
-    collection = ipynb.get("collection")
-    status = {"status": "ok", "has_answer": answer_ok, "notebook": str(NOTEBOOK_PATH)}
+    """Health check endpoint"""
+    status = {
+        "status": "ok",
+        "components_loaded": {
+            "collection": collection is not None,
+            "relevance_checker": relevance_checker is not None,
+            "advanced_search": advanced_search is not None,
+            "Config": Config is not None,
+        }
+    }
+    
     try:
         if collection:
             status["collection_count"] = int(collection.count())
-            status["collection_name"] = ipynb.get("Config").COLLECTION_NAME
+            status["collection_name"] = Config.COLLECTION_NAME
+            status["thresholds"] = {
+                "min_top_score": Config.MIN_TOP_SCORE,
+                "min_relevant_docs": Config.MIN_RELEVANT_DOCS,
+                "min_relevance_score": Config.MIN_RELEVANCE_SCORE
+            }
     except Exception as e:
-        status["collection_error"] = str(e)
+        status["error"] = str(e)
+    
     return status
 
 # -----------------------------
-# Core: history-aware RAG (non-streaming)
+# Core RAG function
+# -----------------------------
+def execute_rag_query(
+    question: str,
+    conv_id: str,
+    n_results: int = 5,
+    filter_by: Optional[Dict] = None
+) -> Dict[str, Any]:
+    """Execute RAG query with out-of-context detection"""
+    
+    # STEP 1: Check relevance
+    relevance_check = relevance_checker.check_relevance(question, n_results=n_results)
+    
+    # If out of context, return refusal immediately
+    if not relevance_check['is_relevant']:
+        return {
+            "answer": OUT_OF_CONTEXT_MESSAGE,
+            "sources": [],
+            "is_out_of_context": True,
+            "relevance_score": relevance_check['top_score'],
+            "reason": relevance_check['reason'],
+            "context_length": 0
+        }
+    
+    # STEP 2: Search for relevant documents
+    search_results = advanced_search.search(
+        question=question,
+        n_results=n_results,
+        filter_by=filter_by,
+        min_score=Config.MIN_RELEVANCE_SCORE
+    )
+    
+    if not search_results['chunks']:
+        return {
+            "answer": "Je n'ai pas trouvé d'informations pertinentes dans ma base documentaire.",
+            "sources": [],
+            "is_out_of_context": False,
+            "relevance_score": relevance_check['top_score'],
+            "context_length": 0
+        }
+    
+    # STEP 3: Build context
+    context_parts = []
+    sources = []
+    
+    for chunk in search_results['chunks']:
+        meta = chunk['metadata']
+        content = chunk['content']
+        
+        chunk_text = f"""[Source: {meta.get('file', 'Unknown')}]"""
+        if meta.get('topic'):
+            chunk_text += f" [Topic: {meta['topic']}]"
+        chunk_text += f"\n{content}\n"
+        
+        if len("\n\n".join(context_parts + [chunk_text])) > Config.MAX_CONTEXT_CHARS:
+            break
+        
+        context_parts.append(chunk_text)
+        sources.append({
+            "file": meta.get('file', 'Unknown'),
+            "topic": meta.get('topic'),
+            "relevance": chunk['score']
+        })
+    
+    context = "\n\n".join(context_parts)
+    
+    # STEP 4: Build prompts with history
+    history_block = format_history(conv_id)
+    
+    enhanced_system = SYSTEM_PROMPT
+    if history_block:
+        enhanced_system += f"\n\n[Historique de la conversation]\n{history_block}"
+    
+    user_prompt = build_user_prompt_with_context(question, context)
+    
+    return {
+        "system_prompt": enhanced_system,
+        "user_prompt": user_prompt,
+        "sources": sources,
+        "is_out_of_context": False,
+        "relevance_score": relevance_check['top_score'],
+        "context_length": len(context)
+    }
+
+# -----------------------------
+# Chat endpoints
 # -----------------------------
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
+    """Main chat endpoint"""
     conv_id = get_session(req.conversation_id)
-    # Append user message to history
     SESSIONS[conv_id]["messages"].append({"role": "user", "content": req.message})
-
-    # 1) Retrieval using ONLY current user message
-    search_system = ipynb.get("search_system")
-    build_context = ipynb.get("build_context")
-    Config = ipynb.get("Config")
-    SYSTEM_PROMPT = ipynb.get("SYSTEM_PROMPT")
-
-    n = req.n_results or Config.N_RESULTS_DEFAULT
-    results = search_system.search(
+    
+    # Execute RAG query
+    rag_result = execute_rag_query(
         question=req.message,
-        n_results=n,
-        filter_by=req.filter_by,
-        group_by_source=True
+        conv_id=conv_id,
+        n_results=req.n_results or 10,
+        filter_by=req.filter_by
     )
-    context_docs = build_context(results)
-
-    # 2) Build generation prompt with history injected
-    history_block = format_history(conv_id)
-    combined_context = ""
-    if history_block:
-        combined_context += f"[Historique de la conversation]\n{history_block}\n\n"
-    combined_context += f"[Contexte documentaire]\n{context_docs}"
-
-    build_user_prompt = ipynb.get("build_user_prompt")
-    user_prompt = build_user_prompt(req.message, combined_context)
-
-    # 3) Generate via Ollama (same model as notebook)
-    import ollama
-    response = ollama.generate(
+    
+    # If out of context, return immediately
+    if rag_result["is_out_of_context"]:
+        answer_text = rag_result["answer"]
+        SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
+        
+        return ChatResponse(
+            answer=answer_text,
+            sources=[],
+            conversation_id=conv_id,
+            is_out_of_context=True,
+            relevance_score=rag_result["relevance_score"],
+            reason=rag_result["reason"]
+        )
+    
+    # Generate answer
+    response = ollama.chat(
         model=Config.LLM_MODEL,
-        prompt=user_prompt,
-        system=SYSTEM_PROMPT,
-        stream=False
+        messages=[
+            {"role": "system", "content": rag_result["system_prompt"]},
+            {"role": "user", "content": rag_result["user_prompt"]}
+        ],
+        options={
+        "temperature": 0,      # ← Déterministe, pas de créativité
+        "top_p": 0.9,
+        "top_k": 40,
+    }
     )
-    answer_text = response.get("response", "")
-
-    # 4) Save assistant turn
+    
+    answer_text = response['message']['content'].strip()
+    answer_text = clean_response(answer_text)
     SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
     SESSIONS[conv_id]["updated"] = time.time()
+    
+    # Format sources
+    ui_sources = [
+        Source(
+            title=s["file"],
+            relevance=s["relevance"]
+        )
+        for s in rag_result["sources"]
+    ]
+    
+    return ChatResponse(
+        answer=answer_text,
+        sources=ui_sources,
+        conversation_id=conv_id,
+        is_out_of_context=False,
+        relevance_score=rag_result["relevance_score"]
+    )
 
-    # 5) Return mapped sources
-    ui_sources = []
-    for r in results:
-        title = r["metadata"].get("source_file")
-        ui_sources.append({"title": title, "url": None, "snippet": None})
-
-    return ChatResponse(answer=answer_text, sources=ui_sources, conversation_id=conv_id)
-
-# -----------------------------
-# Streaming endpoint (SSE-like using StreamingResponse)
-# -----------------------------
 @app.post("/chat/stream")
 def chat_stream(req: ChatRequest):
-    """
-    Returns a text/event-stream-like stream (simple text chunks).
-    Frontend will read as a stream and render progressively.
-    """
+    """Streaming chat endpoint"""
     conv_id = get_session(req.conversation_id)
-    # Save user message
     SESSIONS[conv_id]["messages"].append({"role": "user", "content": req.message})
-
-    search_system = ipynb.get("search_system")
-    build_context = ipynb.get("build_context")
-    Config = ipynb.get("Config")
-    SYSTEM_PROMPT = ipynb.get("SYSTEM_PROMPT")
-    build_user_prompt = ipynb.get("build_user_prompt")
-
-    n = req.n_results or Config.N_RESULTS_DEFAULT
-    results = search_system.search(
+    
+    # Execute RAG query
+    rag_result = execute_rag_query(
         question=req.message,
-        n_results=n,
-        filter_by=req.filter_by,
-        group_by_source=True
+        conv_id=conv_id,
+        n_results=req.n_results or 10,
+        filter_by=req.filter_by
     )
-    context_docs = build_context(results)
-    history_block = format_history(conv_id)
-
-    combined_context = ""
-    if history_block:
-        combined_context += f"[Historique de la conversation]\n{history_block}\n\n"
-    combined_context += f"[Contexte documentaire]\n{context_docs}"
-    user_prompt = build_user_prompt(req.message, combined_context)
-
-    import ollama
-
+    
     def token_generator():
-        full_text = []
-        try:
-            for chunk in ollama.generate(
-                model=Config.LLM_MODEL,
-                prompt=user_prompt,
-                system=SYSTEM_PROMPT,
-                stream=True
-            ):
-                piece = chunk.get("response", "")
-                if piece:
-                    full_text.append(piece)
-                    # Send raw text chunks (you can also send SSE format if you prefer)
-                    yield piece
-            # Append a delimiter we can detect client-side to know it's done
+        # If out of context, stream refusal message
+        if rag_result["is_out_of_context"]:
+            answer = rag_result["answer"]
+            words = answer.split()
+            for word in words:
+                yield word + " "
+                time.sleep(0.02)
             yield "\n<<END_OF_ANSWER>>\n"
+            
+            session_ref = SESSIONS.get(conv_id)
+            if session_ref is not None:
+                session_ref["messages"].append({
+                    "role": "assistant",
+                    "content": answer
+                })
+                session_ref["updated"] = time.time()
+            return
+        
+        # Otherwise, stream normal answer
+        full_text = []
+        session_ref = SESSIONS.get(conv_id)
+        
+        try:
+            for chunk in ollama.chat(
+                model=Config.LLM_MODEL,
+                messages=[
+                    {"role": "system", "content": rag_result["system_prompt"]},
+                    {"role": "user", "content": rag_result["user_prompt"]}
+                ],
+                stream=True , 
+                options={
+                    "temperature": 0,      
+                    "top_p": 0.9,
+                    "top_k": 40,
+                }
+            ):
+                if 'message' in chunk and 'content' in chunk['message']:
+                    piece = chunk['message']['content']
+                    if piece:
+                        full_text.append(piece)
+                        yield piece
+            
+            yield "\n<<END_OF_ANSWER>>\n"
+        
         except Exception as e:
             yield f"\n[Erreur]: {e}\n<<END_OF_ANSWER>>\n"
+        
         finally:
-            # Save assistant turn and mark updated
             text = "".join(full_text).strip()
-            if text:
-                SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": text})
-                SESSIONS[conv_id]["updated"] = time.time()
-
+            if session_ref is not None and text:
+                session_ref["messages"].append({
+                    "role": "assistant",
+                    "content": text
+                })
+                session_ref["updated"] = time.time()
+    
     return StreamingResponse(token_generator(), media_type="text/plain")
 
 # -----------------------------
-# Optional: reset conversation
+# Utility endpoints
 # -----------------------------
 @app.post("/reset")
 def reset_conversation(conv_id: Optional[str] = None):
+    """Reset conversation history"""
     if conv_id and conv_id in SESSIONS:
-        del SESSIONS[conv_id]
-        return {"ok": True}
-    # reset all (dev only)
-    SESSIONS.clear()
-    return {"ok": True}
+        SESSIONS[conv_id]["messages"].clear()
+        SESSIONS[conv_id]["summary"] = None
+        return {"ok": True, "message": f"Conversation {conv_id} reset"}
+    return {"ok": False, "error": "Conversation ID invalid"}
+
+@app.get("/conversation/{conv_id}")
+def get_conversation(conv_id: str):
+    """Get conversation history"""
+    if conv_id not in SESSIONS:
+        return {"ok": False, "error": "Conversation not found"}
+    
+    sess = SESSIONS[conv_id]
+    return {
+        "ok": True,
+        "conversation_id": conv_id,
+        "messages": list(sess["messages"]),
+        "summary": sess.get("summary"),
+        "updated": sess["updated"]
+    }
+
+@app.post("/test-relevance", response_model=RelevanceTestResponse)
+def test_relevance(req: RelevanceTestRequest):
+    """Test question relevance"""
+    result = relevance_checker.check_relevance(req.question, n_results=5)
+    
+    return RelevanceTestResponse(
+        is_relevant=result['is_relevant'],
+        top_score=result['top_score'],
+        relevant_count=result['relevant_count'],
+        reason=result['reason']
+    )
+
+@app.get("/test-relevance")
+def test_relevance_get(question: str):
+    """Test question relevance (GET)"""
+    result = relevance_checker.check_relevance(question, n_results=5)
+    
+    return {
+        "is_relevant": result['is_relevant'],
+        "top_score": result['top_score'],
+        "relevant_count": result['relevant_count'],
+        "reason": result['reason']
+    }
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
