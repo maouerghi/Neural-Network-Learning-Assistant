@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -22,6 +21,7 @@
     .sources { margin-top:6px; font-size:12px; color: var(--muted); }
     .toolbar { display:flex; gap:8px; align-items:center; padding:8px 16px; border-bottom:1px solid #1f2937; }
     .small { font-size:12px; color:var(--muted); }
+    .typing { opacity: 0.6; }
   </style>
 </head>
 <body>
@@ -68,9 +68,17 @@
     }
 
     async function sendStreaming(message) {
+      // ✅ Add user message FIRST (and keep it)
       const userBubble = addMessage(message, 'user');
-      const botBubble = addMessage('', 'bot'); // will fill progressively
-      busy = true; sendBtn.disabled = true; inputEl.disabled = true; statusEl.textContent = 'Génération…';
+      
+      // ✅ Add empty bot message that will be filled progressively
+      const botBubble = addMessage('⏳', 'bot'); 
+      botBubble.classList.add('typing');
+      
+      busy = true; 
+      sendBtn.disabled = true; 
+      inputEl.disabled = true; 
+      statusEl.textContent = 'Génération…';
 
       try {
         const res = await fetch(API_STREAM, {
@@ -78,31 +86,50 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ message, conversation_id: conversationId })
         });
+        
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
         // Stream reader
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let done = false, acc = '';
+        
         while (!done) {
           const { value, done: d } = await reader.read();
           done = d;
+          
           if (value) {
             const chunk = decoder.decode(value, { stream: true });
             acc += chunk;
-            // Append incrementally until END marker
+            
+            // Check for end marker
             const parts = acc.split("<<END_OF_ANSWER>>");
-            botBubble.textContent = parts[0]; // render text so far
+            
+            // ✅ Update ONLY the bot bubble content (not the whole chat)
+            botBubble.textContent = parts[0].trim() || '⏳';
+            botBubble.classList.remove('typing');
+            
             if (parts.length > 1) {
               done = true;
             }
+            
             chatEl.scrollTop = chatEl.scrollHeight;
           }
         }
+        
+        // Remove loading indicator if still present
+        if (botBubble.textContent === '⏳') {
+          botBubble.textContent = 'Réponse vide';
+        }
+        
       } catch (e) {
-        botBubble.textContent = `Erreur: ${e.message}`;
+        botBubble.textContent = `❌ Erreur: ${e.message}`;
+        botBubble.classList.remove('typing');
       } finally {
-        busy = false; sendBtn.disabled = false; inputEl.disabled = false; statusEl.textContent = '';
+        busy = false; 
+        sendBtn.disabled = false; 
+        inputEl.disabled = false; 
+        statusEl.textContent = '';
         inputEl.focus();
       }
     }
@@ -110,19 +137,35 @@
     async function onSend() {
       const text = inputEl.value.trim();
       if (!text || busy) return;
+      
+      // ✅ Clear input AFTER getting the text
       inputEl.value = '';
+      
       await sendStreaming(text);
     }
 
     sendBtn.addEventListener('click', onSend);
+    
     inputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(); }
+      if (e.key === 'Enter' && !e.shiftKey) { 
+        e.preventDefault(); 
+        onSend(); 
+      }
     });
 
     resetBtn.addEventListener('click', async () => {
+      if (!confirm('Réinitialiser la conversation ?')) return;
+      
       conversationId = null;
       chatEl.innerHTML = '';
-      await fetch(RESET_API, { method: 'POST' });
+      
+      try {
+        await fetch(RESET_API, { method: 'POST' });
+        statusEl.textContent = 'Conversation réinitialisée';
+        setTimeout(() => statusEl.textContent = '', 2000);
+      } catch (e) {
+        statusEl.textContent = 'Erreur reset';
+      }
     });
   </script>
 </body>

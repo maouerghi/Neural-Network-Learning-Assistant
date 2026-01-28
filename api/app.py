@@ -21,9 +21,12 @@ from rag_components import (
     SYSTEM_PROMPT,
     OUT_OF_CONTEXT_MESSAGE,
     build_user_prompt_with_context,
+    clean_response,
     relevance_checker,
     advanced_search,
     collection,
+    history_store,          # ← For persistence
+    conversation_manager,   # ← For session management
 )
 
 print("✅ RAG components imported successfully!")
@@ -41,47 +44,42 @@ app.add_middleware(
 )
 
 # -----------------------------
-# In-memory session store
+# Session Management (using ConversationManager from rag_components)
 # -----------------------------
+# Note: We keep SESSIONS dict for backward compatibility with existing endpoints
+# but the core conversation logic now uses conversation_manager
+
 SESSIONS: Dict[str, Dict[str, Any]] = {}
 MAX_TURNS = 10
 MAX_HISTORY_CHARS = 1500
 
 def get_session(conv_id: Optional[str]) -> str:
     """Get or create a conversation session"""
+    # Generate or use existing session_id
     if conv_id and conv_id in SESSIONS:
         SESSIONS[conv_id]["updated"] = time.time()
         return conv_id
-    new_id = str(uuid.uuid4())
+    
+    # Create new session
+    new_id = conv_id or str(uuid.uuid4())[:8]
+    
+    # Initialize in conversation_manager
+    conversation_manager.get_or_create_session(new_id)
+    
+    # Keep SESSIONS dict in sync for backward compatibility
     SESSIONS[new_id] = {
-        "messages": deque(maxlen=2*MAX_TURNS),
+        "messages": conversation_manager.sessions[new_id],
         "summary": None,
         "updated": time.time()
     }
+    
     return new_id
 
 def format_history(conv_id: str) -> str:
     """Build compact history block for LLM context"""
-    sess = SESSIONS.get(conv_id, {})
-    messages = list(sess.get("messages", []))
-    text_parts = []
-    
-    if sess.get("summary"):
-        text_parts.append(f"[Résumé de la conversation]\n{sess['summary']}\n")
-    
-    recent = []
-    char_count = 0
-    for m in reversed(messages):
-        line = f"{'Utilisateur' if m['role']=='user' else 'Assistant'}: {m['content']}\n"
-        if char_count + len(line) > MAX_HISTORY_CHARS:
-            break
-        recent.append(line)
-        char_count += len(line)
-    
-    if recent:
-        text_parts.append("[Historique récent]\n" + "".join(reversed(recent)))
-    
-    return "\n".join(text_parts).strip()
+    # Use conversation_manager's format_history method
+    return conversation_manager.format_history(conv_id)
+
 
 # -----------------------------
 # Schemas
@@ -258,6 +256,27 @@ def chat(req: ChatRequest):
     # If out of context, return immediately
     if rag_result["is_out_of_context"]:
         answer_text = rag_result["answer"]
+        
+        # Update conversation_manager
+        conversation_manager.add_exchange(
+            session_id=conv_id,
+            question=req.message,
+            answer=answer_text
+        )
+        
+        # Persist to history file (if enabled)
+        if history_store:
+            history_store.append(
+                session_id=conv_id,
+                item={
+                    "question": req.message,
+                    "answer": answer_text,
+                    "is_out_of_context": True,
+                    "reason": rag_result.get("reason")
+                }
+            )
+        
+        # Keep SESSIONS in sync
         SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
         
         return ChatResponse(
@@ -285,6 +304,28 @@ def chat(req: ChatRequest):
     
     answer_text = response['message']['content'].strip()
     answer_text = clean_response(answer_text)
+    
+    # Update conversation_manager
+    conversation_manager.add_exchange(
+        session_id=conv_id,
+        question=req.message,
+        answer=answer_text
+    )
+    
+    # Persist to history file (if enabled)
+    if history_store:
+        history_store.append(
+            session_id=conv_id,
+            item={
+                "question": req.message,
+                "answer": answer_text,
+                "relevance_score": rag_result.get("relevance_score"),
+                "is_out_of_context": rag_result.get("is_out_of_context", False),
+                "sources": [s["file"] for s in rag_result.get("sources", [])]
+            }
+        )
+    
+    # Keep SESSIONS in sync for backward compatibility
     SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
     SESSIONS[conv_id]["updated"] = time.time()
     
@@ -329,6 +370,26 @@ def chat_stream(req: ChatRequest):
                 time.sleep(0.02)
             yield "\n<<END_OF_ANSWER>>\n"
             
+            # Update conversation_manager
+            conversation_manager.add_exchange(
+                session_id=conv_id,
+                question=req.message,
+                answer=answer
+            )
+            
+            # Persist to history file (if enabled)
+            if history_store:
+                history_store.append(
+                    session_id=conv_id,
+                    item={
+                        "question": req.message,
+                        "answer": answer,
+                        "is_out_of_context": True,
+                        "reason": rag_result.get("reason")
+                    }
+                )
+            
+            # Keep SESSIONS in sync
             session_ref = SESSIONS.get(conv_id)
             if session_ref is not None:
                 session_ref["messages"].append({
@@ -370,6 +431,30 @@ def chat_stream(req: ChatRequest):
         finally:
             text = "".join(full_text).strip()
             if session_ref is not None and text:
+                # Clean the response
+                text = clean_response(text)
+                
+                # Update conversation_manager
+                conversation_manager.add_exchange(
+                    session_id=conv_id,
+                    question=req.message,
+                    answer=text
+                )
+                
+                # Persist to history file (if enabled)
+                if history_store:
+                    history_store.append(
+                        session_id=conv_id,
+                        item={
+                            "question": req.message,
+                            "answer": text,
+                            "relevance_score": rag_result.get("relevance_score"),
+                            "is_out_of_context": rag_result.get("is_out_of_context", False),
+                            "sources": [s["file"] for s in rag_result.get("sources", [])]
+                        }
+                    )
+                
+                # Keep SESSIONS in sync
                 session_ref["messages"].append({
                     "role": "assistant",
                     "content": text

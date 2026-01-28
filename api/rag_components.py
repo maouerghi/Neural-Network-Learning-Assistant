@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 import json
 import hashlib
+from datetime import datetime
 
 # Setup paths
 API_DIR = Path(__file__).parent
@@ -29,9 +30,9 @@ import numpy as np
 
 class Config:
     # Chemins
-    DB_DIR = Path("data/chroma_db")
-    CARBON_DIR = Path("data/carbon")
-    CACHE_DIR = Path("data/cache")
+    DB_DIR = PROJECT_ROOT / "data" / "chroma_db"            
+    CARBON_DIR = PROJECT_ROOT / "data" / "carbon"              
+    CACHE_DIR = PROJECT_ROOT / "data" / "cache"              
     
     # Modèles
     EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
@@ -54,6 +55,11 @@ class Config:
     
     # ChromaDB
     COLLECTION_NAME = "rag_documents"
+
+    # Historique
+    USE_HISTORY = True
+    HISTORY_FILE = PROJECT_ROOT / "data" / "cache" / "conversation_history.jsonl"
+
 
 Config.CARBON_DIR.mkdir(parents=True, exist_ok=True)
 Config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -86,6 +92,13 @@ INTERDICTIONS ABSOLUES :
 - PAS de phrases d'introduction génériques
 - PAS d'inventions ou d'extrapolations"
 
+RÈGLES POUR L'HISTORIQUE DE CONVERSATION :
+- Si l'utilisateur dit "ce modèle", "cette architecture", "celui-ci", etc., 
+  il fait référence au DERNIER sujet mentionné dans l'historique
+- Relis ATTENTIVEMENT l'historique avant de répondre
+- NE change PAS de sujet sans raison
+- Si tu n'es pas sûr du référent, mentionne le sujet que tu assumes
+
 """
 
 OUT_OF_CONTEXT_MESSAGE = """Je suis désolé, mais je suis un assistant spécialisé en Deep Learning et développement avec PyTorch.
@@ -100,7 +113,8 @@ Je peux vous aider avec des questions sur :
 - Les bonnes pratiques en ML/DL
 - La mesure d'impact environnemental avec CodeCarbon
 
-N'hésitez pas à me poser une question dans ces domaines !"""
+N'hésitez pas à me poser une question dans ces domaines !
+"""
 
 def build_user_prompt_with_context(question: str, context: str) -> str:
     """Prompt quand on a un contexte pertinent"""
@@ -442,3 +456,121 @@ advanced_search = AdvancedSearch(collection, embedding_model, search_cache)
 print("✅ Advanced search initialized")
 
 print("✅ All RAG components ready!")
+
+
+# =============================================================================
+# Conversation History Management
+# =============================================================================
+
+class HistoryStore:
+    """Historique append-only (json lines) avec session_id"""
+
+    def __init__(self, history_file: Path):
+        self.history_file = history_file
+        self.history_file.parent.mkdir(parents=True, exist_ok=True)
+
+    def append(self, session_id: str, item: Dict):
+        item = dict(item)
+        item["session_id"] = session_id
+        item.setdefault("timestamp", datetime.utcnow().isoformat())
+        with open(self.history_file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+    def load_session(self, session_id: str) -> List[Dict]:
+        if not self.history_file.exists():
+            return []
+        items = []
+        with open(self.history_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except Exception:
+                    continue
+                if obj.get("session_id") == session_id:
+                    items.append(obj)
+        return items
+
+    def count_lines(self) -> int:
+        if not self.history_file.exists():
+            return 0
+        with open(self.history_file, "r", encoding="utf-8") as f:
+            return sum(1 for _ in f)
+
+
+history_store = None
+if Config.USE_HISTORY:
+    history_store = HistoryStore(Config.HISTORY_FILE)
+    print(f"Historique: {history_store.count_lines()} échanges enregistrés (toutes sessions)")
+
+from collections import deque
+from typing import Dict, List, Optional
+from datetime import datetime
+
+class ConversationManager:
+    """Gère l'historique de conversation par session"""
+    
+    def __init__(self, max_history: int = 5):
+        self.sessions = {}  # session_id -> deque of messages
+        self.max_history = max_history
+    
+    def get_or_create_session(self, session_id: str) -> deque:
+        if session_id not in self.sessions:
+            self.sessions[session_id] = deque(maxlen=self.max_history)
+        return self.sessions[session_id]
+    
+    def add_exchange(self, session_id: str, question: str, answer: str):
+        """Ajoute un échange question-réponse à l'historique"""
+        history = self.get_or_create_session(session_id)
+        history.append({
+            "question": question,
+            "answer": answer,
+            "timestamp": datetime.utcnow().isoformat()
+        })
+    
+    def get_history(self, session_id: str) -> List[Dict]:
+        """Récupère l'historique d'une session"""
+        if session_id not in self.sessions:
+            return []
+        return list(self.sessions[session_id])
+    
+    def format_history(self, session_id: str) -> str:
+        """Formate l'historique pour inclusion dans le prompt"""
+        history = self.get_history(session_id)
+        if not history:
+            return ""
+        
+        formatted = "\n\n[Historique de la conversation]\n"
+        for exchange in history[-3:]:  # Garder seulement les 3 derniers
+            # Handle both message formats
+            if 'question' in exchange:
+                # Format from add_exchange: {'question': ..., 'answer': ...}
+                formatted += f"Q: {exchange['question']}\n"
+                formatted += f"R: {exchange['answer'][:200]}...\n\n"
+            elif 'role' in exchange:
+                # Format from SESSIONS: {'role': 'user'/'assistant', 'content': ...}
+                if exchange['role'] == 'user':
+                    formatted += f"Q: {exchange['content']}\n"
+                elif exchange['role'] == 'assistant':
+                    formatted += f"R: {exchange['content'][:200]}...\n\n"
+        return formatted
+
+# Initialiser le gestionnaire de conversations
+conversation_manager = ConversationManager(max_history=10)
+print("✅ ConversationManager initialisé")
+
+
+
+
+# Initialize history components
+history_store = None
+conversation_manager = None
+
+if Config.USE_HISTORY:
+    history_store = HistoryStore(Config.HISTORY_FILE)
+    print(f"📝 HistoryStore initialized: {history_store.count_lines()} exchanges stored")
+
+conversation_manager = ConversationManager(max_history=10)
+print("💬 ConversationManager initialized")
