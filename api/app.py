@@ -133,29 +133,37 @@ class CarbonTracker:
             print(f"⚠️  Error logging emissions: {e}")
     
     def get_total_emissions(self) -> Dict[str, float]:
-        """Get total emissions from all API calls"""
-        if not self.emissions_file.exists():
-            return {"total_emissions_kg": 0.0, "total_energy_kwh": 0.0, "total_calls": 0}
-        
+        """Get total emissions from all API calls and CodeCarbon's main file"""
         total_emissions = 0.0
         total_energy = 0.0
         total_calls = 0
         
-        try:
+        # 1. Lire le fichier CodeCarbon standard
+        codecarbon_file = Config.CARBON_DIR / "emissions.csv"
+        
+        if codecarbon_file.exists():
+            with open(codecarbon_file, 'r') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    # CodeCarbon utilise 'emissions' et 'energy_consumed'
+                    total_emissions += float(row.get('emissions', 0))
+                    total_energy += float(row.get('energy_consumed', 0))
+                    total_calls += 1
+        
+        # 2. Lire le fichier API custom (si différent)
+        if self.emissions_file.exists() and self.emissions_file != codecarbon_file:
             with open(self.emissions_file, 'r') as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     total_emissions += float(row.get('emissions_kg', 0))
                     total_energy += float(row.get('energy_consumed_kwh', 0))
                     total_calls += 1
-        except Exception as e:
-            print(f"⚠️  Error reading emissions: {e}")
         
         return {
             "total_emissions_kg": total_emissions,
             "total_energy_kwh": total_energy,
             "total_calls": total_calls,
-            "emissions_file": str(self.emissions_file)
+            "emissions_file": str(codecarbon_file)
         }
 
 # Initialize carbon tracker
