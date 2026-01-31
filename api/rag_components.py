@@ -42,9 +42,9 @@ class Config:
     N_RESULTS_DEFAULT = 5
     MAX_RESULTS = 10
         
-    MIN_TOP_SCORE = 0.4        # ← 0.5 → 0.4
-    MIN_RELEVANT_DOCS = 1      # ← 2 → 1  
-    MIN_RELEVANCE_SCORE = 0.3  # ← 0.4 → 0.3
+    MIN_TOP_SCORE = 0.4       
+    MIN_RELEVANT_DOCS = 1      
+    MIN_RELEVANCE_SCORE = 0.3  
     
     # Contexte
     MAX_CONTEXT_CHARS = 8000
@@ -90,7 +90,7 @@ TES RÈGLES STRICTES :
 
 INTERDICTIONS ABSOLUES :
 - PAS de phrases d'introduction génériques
-- PAS d'inventions ou d'extrapolations"
+- PAS d'inventions ou d'extrapolations
 
 RÈGLES POUR L'HISTORIQUE DE CONVERSATION :
 - Si l'utilisateur dit "ce modèle", "cette architecture", "celui-ci", etc., 
@@ -172,28 +172,21 @@ def clean_response(response: str) -> str:
     if not response:
         return response
     
-    # Convert to lowercase for checking
     response_lower = response.lower().strip()
     
     # Check for hallucination patterns at the start
     for pattern in HALLUCINATION_PATTERNS:
         if response_lower.startswith(pattern):
-            # Try to find the actual content after the first sentence or colon
-            # Split by ': ' first (for patterns like "Ce qui suit: ...")
             if ': ' in response:
                 parts = response.split(': ', 1)
                 if len(parts) > 1:
                     return parts[1].strip()
-            
-            # Then try splitting by sentences
             sentences = response.split('. ')
             if len(sentences) > 1:
                 # Skip the first generic sentence
                 return '. '.join(sentences[1:]).strip()
-    
-    # Also check for these patterns anywhere in first sentence
     first_sentence = response.split('.')[0].lower()
-    for pattern in HALLUCINATION_PATTERNS[:10]:  # Check most common ones
+    for pattern in HALLUCINATION_PATTERNS[:10]:  
         if pattern in first_sentence:
             sentences = response.split('. ')
             if len(sentences) > 1:
@@ -426,36 +419,34 @@ class AdvancedSearch:
 # Initialize components
 # =============================================================================
 
-print("🔧 Initializing RAG components...")
+print(" Initializing RAG components...")
 
-# Load embedding model
-print(f"🤖 Loading embedding model: {Config.EMBEDDING_MODEL}")
+
+print(f" Loading embedding model: {Config.EMBEDDING_MODEL}")
 embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL)
-print("✅ Embedding model loaded")
+print(" Embedding model loaded")
 
-# Connect to ChromaDB
-print(f"🗄️  Connecting to ChromaDB: {Config.DB_DIR}")
+print(f"  Connecting to ChromaDB: {Config.DB_DIR}")
 chroma_client = chromadb.PersistentClient(path=str(Config.DB_DIR))
 collection = chroma_client.get_collection(name=Config.COLLECTION_NAME)
-print(f"✅ Collection '{Config.COLLECTION_NAME}' loaded: {collection.count()} documents")
+print(f" Collection '{Config.COLLECTION_NAME}' loaded: {collection.count()} documents")
 
-# Initialize cache
+
 search_cache = None
 if Config.USE_SEARCH_CACHE:
     search_cache = SearchCache(Config.SEARCH_CACHE_FILE)
-    print(f"💾 Search cache: {len(search_cache)} queries cached")
+    print(f" Search cache: {len(search_cache)} queries cached")
 
-# Initialize relevance checker
-print("🔍 Initializing relevance checker...")
+
+print(" Initializing relevance checker...")
 relevance_checker = RelevanceChecker(embedding_model, collection)
-print("✅ Relevance checker initialized")
+print("Relevance checker initialized")
 
-# Initialize advanced search
-print("🔎 Initializing advanced search...")
+print("Initializing advanced search...")
 advanced_search = AdvancedSearch(collection, embedding_model, search_cache)
-print("✅ Advanced search initialized")
+print("Advanced search initialized")
 
-print("✅ All RAG components ready!")
+print("All RAG components ready!")
 
 
 # =============================================================================
@@ -570,7 +561,7 @@ conversation_manager = None
 
 if Config.USE_HISTORY:
     history_store = HistoryStore(Config.HISTORY_FILE)
-    print(f"📝 HistoryStore initialized: {history_store.count_lines()} exchanges stored")
+    print(f" HistoryStore initialized: {history_store.count_lines()} exchanges stored")
 
 conversation_manager = ConversationManager(max_history=10)
-print("💬 ConversationManager initialized")
+print("ConversationManager initialized")

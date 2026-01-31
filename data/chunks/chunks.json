@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "created_at": "2026-01-28T11:10:50.695386",
+  "created_at": "2026-01-31T02:47:48.842412",
   "config": {
     "chunk_size_tokens": 350,
     "chunk_overlap_tokens": 80,
@@ -41,7 +41,7 @@
     },
     "has_code_count": 110,
     "has_math_count": 0,
-    "carbon_emissions_kg": 6.406985943607854e-07
+    "carbon_emissions_kg": 7.161293197550231e-07
   },
   "file_details": [
     {
@@ -84,7 +84,7 @@
       "name": "06_Cnn_.md",
       "path": "pytorch\\06_Cnn_.md",
       "chunks": 5,
-      "avg_words": 86
+      "avg_words": 86.8
     },
     {
       "name": "08_Debugging_.md",

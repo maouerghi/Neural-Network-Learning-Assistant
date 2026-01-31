@@ -2,36 +2,300 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <title>RAG Chatbot (Streaming + Mémoire)</title>
+  <title>DeepQuery - AI Assistant</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
-    :root { --bg:#0f172a; --panel:#0b1220; --text:#e5e7eb; --muted:#9ca3af; --accent:#22c55e; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    .app { display:flex; flex-direction:column; height:100vh; max-width:900px; margin:0 auto; }
-    header { padding:14px 16px; border-bottom:1px solid #1f2937; font-weight:600; }
-    .chat { flex:1; overflow:auto; padding:16px; }
-    .msg { max-width: 80%; margin:10px 0; padding:12px 14px; border-radius:12px; line-height:1.5; white-space:pre-wrap; }
-    .user { margin-left:auto; background:#334155; }
-    .bot { margin-right:auto; background:#1f2937; }
-    .footer { display:flex; gap:8px; padding:12px; border-top:1px solid #1f2937; background: var(--panel); }
-    textarea { flex:1; resize:none; border:1px solid #374151; background:#0b1220; color:var(--text); padding:10px; border-radius:10px; height:56px; }
-    button { background: var(--accent); color:#000; border:none; border-radius:10px; padding:0 14px; cursor:pointer; font-weight:600;}
-    button:disabled { opacity:0.6; cursor:not-allowed; }
-    .sources { margin-top:6px; font-size:12px; color: var(--muted); }
-    .toolbar { display:flex; gap:8px; align-items:center; padding:8px 16px; border-bottom:1px solid #1f2937; }
-    .small { font-size:12px; color:var(--muted); }
-    .typing { opacity: 0.6; }
+    :root { 
+      --bg: #0a0f1e;
+      --panel: #0f1629;
+      --card: #1a2332;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --user-msg: #2563eb;
+      --bot-msg: #1e293b;
+      --border: #1f2937;
+    }
+    
+    * { 
+      box-sizing: border-box; 
+      margin: 0;
+      padding: 0;
+    }
+    
+    body { 
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    
+    .app { 
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1000px;
+      margin: 0 auto;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+    }
+    
+    header { 
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--panel) 0%, var(--card) 100%);
+      font-weight: 700;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: -0.02em;
+    }
+    
+    header::before {
+      content: "⚡";
+      font-size: 28px;
+      animation: float 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    .chat { 
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+    
+    .chat::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .chat::-webkit-scrollbar-track {
+      background: var(--panel);
+    }
+    
+    .chat::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    
+    .chat::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+    
+    .msg { 
+      max-width: 75%;
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      animation: slideIn 0.3s ease-out;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .user { 
+      margin-left: auto;
+      background: linear-gradient(135deg, var(--user-msg) 0%, #1d4ed8 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .bot { 
+      margin-right: auto;
+      background: var(--bot-msg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    
+    .footer { 
+      display: flex;
+      gap: 12px;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+    
+    textarea { 
+      flex: 1;
+      resize: none;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      height: 60px;
+      font-family: inherit;
+      font-size: 15px;
+      transition: all 0.2s ease;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    
+    textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+    
+    button { 
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0 24px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s ease;
+      height: 60px;
+      min-width: 120px;
+    }
+    
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    
+    button:disabled { 
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .sources { 
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .sources::before {
+      content: "📚";
+      font-size: 14px;
+    }
+    
+    .toolbar { 
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    
+    .toolbar button {
+      height: 36px;
+      padding: 0 16px;
+      font-size: 13px;
+      min-width: auto;
+      background: var(--card);
+      color: var(--text);
+    }
+    
+    .toolbar button:hover {
+      background: var(--border);
+      box-shadow: none;
+    }
+    
+    .small { 
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    
+    .typing {
+      position: relative;
+    }
+    
+    .typing::after {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--accent);
+      margin-left: 4px;
+      animation: blink 1s infinite;
+      vertical-align: middle;
+    }
+    
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--muted);
+      gap: 16px;
+      opacity: 0.6;
+    }
+    
+    .empty-state::before {
+      content: "💬";
+      font-size: 64px;
+      opacity: 0.5;
+    }
+    
+    /* Loading animation for bot message */
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    
+    .loading {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>🤖 RAG Chatbot</header>
+    <header>
+      DeepQuery
+    </header>
     <div class="toolbar">
-      <button id="reset">Réinitialiser</button>
+      <button id="reset">🔄 Réinitialiser</button>
       <span class="small" id="status"></span>
     </div>
-    <div id="chat" class="chat"></div>
+    <div id="chat" class="chat">
+      <div class="empty-state">
+        <div>Posez-moi vos questions !</div>
+      </div>
+    </div>
     <div class="footer">
       <textarea id="input" placeholder="Écrivez votre question… (Entrée pour envoyer, Shift+Entrée pour retour à la ligne)"></textarea>
       <button id="send">Envoyer</button>
@@ -39,8 +303,8 @@
   </div>
 
   <script>
-    const API_CHAT = "http://127.0.0.1:8000/chat";        // non-streaming
-    const API_STREAM = "http://127.0.0.1:8000/chat/stream"; // streaming
+    const API_CHAT = "http://127.0.0.1:8000/chat";
+    const API_STREAM = "http://127.0.0.1:8000/chat/stream";
     const RESET_API = "http://127.0.0.1:8000/reset";
 
     const chatEl = document.getElementById('chat');
@@ -52,33 +316,46 @@
     let conversationId = null;
     let busy = false;
 
+    function clearEmptyState() {
+      const emptyState = chatEl.querySelector('.empty-state');
+      if (emptyState) {
+        emptyState.remove();
+      }
+    }
+
     function addMessage(text, role='bot', sources=[]) {
+      clearEmptyState();
+      
       const div = document.createElement('div');
       div.className = `msg ${role === 'user' ? 'user' : 'bot'}`;
-      div.textContent = text || '';
+      
+      // Create a span for the text content to preserve sources when updating
+      const textSpan = document.createElement('span');
+      textSpan.className = 'msg-text';
+      textSpan.textContent = text || '';
+      div.appendChild(textSpan);
+      
       if (role === 'bot' && sources && sources.length) {
         const s = document.createElement('div');
         s.className = 'sources';
-        s.innerHTML = 'Sources: ' + sources.map(x => x.title || 'source').join(' • ');
+        s.innerHTML = sources.map(x => x.title || 'source').join(' • ');
         div.appendChild(s);
       }
+      
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
       return div;
     }
 
     async function sendStreaming(message) {
-      // ✅ Add user message FIRST (and keep it)
       const userBubble = addMessage(message, 'user');
-      
-      // ✅ Add empty bot message that will be filled progressively
       const botBubble = addMessage('⏳', 'bot'); 
-      botBubble.classList.add('typing');
+      botBubble.classList.add('typing', 'loading');
       
       busy = true; 
       sendBtn.disabled = true; 
       inputEl.disabled = true; 
-      statusEl.textContent = 'Génération…';
+      statusEl.textContent = '✨ Génération en cours…';
 
       try {
         const res = await fetch(API_STREAM, {
@@ -89,7 +366,6 @@
         
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
-        // Stream reader
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let done = false, acc = '';
@@ -102,29 +378,35 @@
             const chunk = decoder.decode(value, { stream: true });
             acc += chunk;
             
-            // Check for end marker
             const parts = acc.split("<<END_OF_ANSWER>>");
             
-            // ✅ Update ONLY the bot bubble content (not the whole chat)
-            botBubble.textContent = parts[0].trim() || '⏳';
-            botBubble.classList.remove('typing');
+            // Update only the text span, not the whole bubble
+            const textSpan = botBubble.querySelector('.msg-text');
+            if (textSpan) {
+              textSpan.textContent = parts[0].trim() || '⏳';
+            }
+            botBubble.classList.remove('loading');
             
             if (parts.length > 1) {
               done = true;
+              botBubble.classList.remove('typing');
             }
             
             chatEl.scrollTop = chatEl.scrollHeight;
           }
         }
         
-        // Remove loading indicator if still present
-        if (botBubble.textContent === '⏳') {
-          botBubble.textContent = 'Réponse vide';
+        const textSpan = botBubble.querySelector('.msg-text');
+        if (textSpan && textSpan.textContent === '⏳') {
+          textSpan.textContent = 'Réponse vide';
         }
         
       } catch (e) {
-        botBubble.textContent = `❌ Erreur: ${e.message}`;
-        botBubble.classList.remove('typing');
+        const textSpan = botBubble.querySelector('.msg-text');
+        if (textSpan) {
+          textSpan.textContent = `❌ Erreur: ${e.message}`;
+        }
+        botBubble.classList.remove('typing', 'loading');
       } finally {
         busy = false; 
         sendBtn.disabled = false; 
@@ -138,9 +420,7 @@
       const text = inputEl.value.trim();
       if (!text || busy) return;
       
-      // ✅ Clear input AFTER getting the text
       inputEl.value = '';
-      
       await sendStreaming(text);
     }
 
@@ -157,16 +437,19 @@
       if (!confirm('Réinitialiser la conversation ?')) return;
       
       conversationId = null;
-      chatEl.innerHTML = '';
+      chatEl.innerHTML = '<div class="empty-state"><div>Posez-moi vos questions !</div></div>';
       
       try {
         await fetch(RESET_API, { method: 'POST' });
-        statusEl.textContent = 'Conversation réinitialisée';
+        statusEl.textContent = '✅ Conversation réinitialisée';
         setTimeout(() => statusEl.textContent = '', 2000);
       } catch (e) {
-        statusEl.textContent = 'Erreur reset';
+        statusEl.textContent = '❌ Erreur reset';
       }
     });
+    
+    // Focus input on load
+    inputEl.focus();
   </script>
 </body>
 </html>

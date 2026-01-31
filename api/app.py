@@ -1,19 +1,31 @@
 # api/app.py
 """
-FastAPI RAG Chatbot with out-of-context detection
+FastAPI RAG Chatbot with out-of-context detection and Carbon Emission Tracking
 Uses direct imports instead of notebook loading for reliability
 """
 
 import time
 import uuid
+import csv
+from pathlib import Path
+from datetime import datetime
 from collections import deque
 from typing import Optional, List, Dict, Any
+from contextlib import contextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 import ollama
+
+try:
+    from codecarbon import EmissionsTracker
+    CODECARBON_AVAILABLE = True
+except ImportError:
+    CODECARBON_AVAILABLE = False
+    print("⚠️  CodeCarbon not installed. Carbon tracking disabled.")
+    print("   Install with: pip install codecarbon")
 
 # Import RAG components (they initialize automatically on import)
 from rag_components import (
@@ -25,16 +37,134 @@ from rag_components import (
     relevance_checker,
     advanced_search,
     collection,
-    history_store,          # ← For persistence
-    conversation_manager,   # ← For session management
+    history_store,
+    conversation_manager,
 )
 
 print("✅ RAG components imported successfully!")
 
 # -----------------------------
+# Carbon Tracking Setup
+# -----------------------------
+class CarbonTracker:
+    """Manages carbon emission tracking for API calls"""
+    
+    def __init__(self):
+        self.emissions_file = Config.CARBON_DIR / "emissions.csv"
+        self.tracker = None
+        self.enabled = CODECARBON_AVAILABLE
+        
+        if self.enabled:
+            # Create CSV file with headers if it doesn't exist
+            if not self.emissions_file.exists():
+                self.emissions_file.parent.mkdir(parents=True, exist_ok=True)
+                with open(self.emissions_file, 'w', newline='') as f:
+                    writer = csv.writer(f)
+                    writer.writerow([
+                        'timestamp',
+                        'endpoint',
+                        'conversation_id',
+                        'duration_seconds',
+                        'emissions_kg',
+                        'energy_consumed_kwh',
+                        'model',
+                        'question_length',
+                        'answer_length'
+                    ])
+                print(f"✅ Created carbon emissions file: {self.emissions_file}")
+    
+    @contextmanager
+    def track(self, endpoint: str, conv_id: str, metadata: Dict[str, Any] = None):
+        """Context manager for tracking emissions during an API call"""
+        if not self.enabled:
+            yield None
+            return
+        
+        metadata = metadata or {}
+        start_time = time.time()
+        
+        # Start tracking
+        tracker = EmissionsTracker(
+            project_name="DeepQuery_RAG_API",
+            output_dir=str(Config.CARBON_DIR),
+            save_to_file=False,  # We'll save manually to our custom CSV
+            log_level="error"    # Reduce verbosity
+        )
+        
+        try:
+            tracker.start()
+            yield tracker
+        finally:
+            # Stop tracking and get emissions
+            emissions_data = tracker.stop()
+            duration = time.time() - start_time
+            
+            # emissions_data is in kg CO2
+            emissions_kg = emissions_data if emissions_data else 0.0
+            
+            # Log to our custom CSV
+            self._log_emission(
+                endpoint=endpoint,
+                conv_id=conv_id,
+                duration=duration,
+                emissions_kg=emissions_kg,
+                energy_kwh=tracker._total_energy.kWh if hasattr(tracker, '_total_energy') else 0.0,
+                metadata=metadata
+            )
+    
+    def _log_emission(self, endpoint: str, conv_id: str, duration: float, 
+                     emissions_kg: float, energy_kwh: float, metadata: Dict):
+        """Log emission data to CSV"""
+        try:
+            with open(self.emissions_file, 'a', newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow([
+                    datetime.now().isoformat(),
+                    endpoint,
+                    conv_id,
+                    f"{duration:.2f}",
+                    f"{emissions_kg:.6f}",
+                    f"{energy_kwh:.6f}",
+                    metadata.get('model', 'unknown'),
+                    metadata.get('question_length', 0),
+                    metadata.get('answer_length', 0)
+                ])
+        except Exception as e:
+            print(f"⚠️  Error logging emissions: {e}")
+    
+    def get_total_emissions(self) -> Dict[str, float]:
+        """Get total emissions from all API calls"""
+        if not self.emissions_file.exists():
+            return {"total_emissions_kg": 0.0, "total_energy_kwh": 0.0, "total_calls": 0}
+        
+        total_emissions = 0.0
+        total_energy = 0.0
+        total_calls = 0
+        
+        try:
+            with open(self.emissions_file, 'r') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    total_emissions += float(row.get('emissions_kg', 0))
+                    total_energy += float(row.get('energy_consumed_kwh', 0))
+                    total_calls += 1
+        except Exception as e:
+            print(f"⚠️  Error reading emissions: {e}")
+        
+        return {
+            "total_emissions_kg": total_emissions,
+            "total_energy_kwh": total_energy,
+            "total_calls": total_calls,
+            "emissions_file": str(self.emissions_file)
+        }
+
+# Initialize carbon tracker
+carbon_tracker = CarbonTracker()
+
+# -----------------------------
 # FastAPI app
 # -----------------------------
-app = FastAPI(title="RAG Chatbot API with out-of-context detection")
+app = FastAPI(title="DeepQuery - RAG Chatbot API with Carbon Tracking")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # tighten in production
@@ -44,29 +174,21 @@ app.add_middleware(
 )
 
 # -----------------------------
-# Session Management (using ConversationManager from rag_components)
+# Session Management
 # -----------------------------
-# Note: We keep SESSIONS dict for backward compatibility with existing endpoints
-# but the core conversation logic now uses conversation_manager
-
 SESSIONS: Dict[str, Dict[str, Any]] = {}
 MAX_TURNS = 10
 MAX_HISTORY_CHARS = 1500
 
 def get_session(conv_id: Optional[str]) -> str:
     """Get or create a conversation session"""
-    # Generate or use existing session_id
     if conv_id and conv_id in SESSIONS:
         SESSIONS[conv_id]["updated"] = time.time()
         return conv_id
     
-    # Create new session
     new_id = conv_id or str(uuid.uuid4())[:8]
-    
-    # Initialize in conversation_manager
     conversation_manager.get_or_create_session(new_id)
     
-    # Keep SESSIONS dict in sync for backward compatibility
     SESSIONS[new_id] = {
         "messages": conversation_manager.sessions[new_id],
         "summary": None,
@@ -77,9 +199,7 @@ def get_session(conv_id: Optional[str]) -> str:
 
 def format_history(conv_id: str) -> str:
     """Build compact history block for LLM context"""
-    # Use conversation_manager's format_history method
     return conversation_manager.format_history(conv_id)
-
 
 # -----------------------------
 # Schemas
@@ -103,15 +223,7 @@ class ChatResponse(BaseModel):
     is_out_of_context: bool = False
     relevance_score: Optional[float] = None
     reason: Optional[str] = None
-
-class RelevanceTestRequest(BaseModel):
-    question: str
-
-class RelevanceTestResponse(BaseModel):
-    is_relevant: bool
-    top_score: float
-    relevant_count: int
-    reason: str
+    carbon_emissions_kg: Optional[float] = None
 
 # -----------------------------
 # Endpoints
@@ -119,9 +231,11 @@ class RelevanceTestResponse(BaseModel):
 @app.get("/")
 def root():
     return {
-        "message": "RAG Chatbot API with out-of-context detection is running.",
+        "message": "DeepQuery RAG Chatbot API with Carbon Tracking",
+        "carbon_tracking": carbon_tracker.enabled,
         "docs": "/docs",
-        "health": "/health"
+        "health": "/health",
+        "emissions": "/carbon/stats"
     }
 
 @app.get("/health")
@@ -129,6 +243,7 @@ def health():
     """Health check endpoint"""
     status = {
         "status": "ok",
+        "carbon_tracking_enabled": carbon_tracker.enabled,
         "components_loaded": {
             "collection": collection is not None,
             "relevance_checker": relevance_checker is not None,
@@ -151,6 +266,11 @@ def health():
     
     return status
 
+@app.get("/carbon/stats")
+def carbon_stats():
+    """Get total carbon emissions statistics"""
+    return carbon_tracker.get_total_emissions()
+
 # -----------------------------
 # Core RAG function
 # -----------------------------
@@ -162,10 +282,8 @@ def execute_rag_query(
 ) -> Dict[str, Any]:
     """Execute RAG query with out-of-context detection"""
     
-    # STEP 1: Check relevance
     relevance_check = relevance_checker.check_relevance(question, n_results=n_results)
     
-    # If out of context, return refusal immediately
     if not relevance_check['is_relevant']:
         return {
             "answer": OUT_OF_CONTEXT_MESSAGE,
@@ -176,7 +294,6 @@ def execute_rag_query(
             "context_length": 0
         }
     
-    # STEP 2: Search for relevant documents
     search_results = advanced_search.search(
         question=question,
         n_results=n_results,
@@ -193,7 +310,6 @@ def execute_rag_query(
             "context_length": 0
         }
     
-    # STEP 3: Build context
     context_parts = []
     sources = []
     
@@ -217,8 +333,6 @@ def execute_rag_query(
         })
     
     context = "\n\n".join(context_parts)
-    
-    # STEP 4: Build prompts with history
     history_block = format_history(conv_id)
     
     enhanced_system = SYSTEM_PROMPT
@@ -237,118 +351,138 @@ def execute_rag_query(
     }
 
 # -----------------------------
-# Chat endpoints
+# Chat endpoints with Carbon Tracking
 # -----------------------------
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
-    """Main chat endpoint"""
+    """Main chat endpoint with carbon tracking"""
     conv_id = get_session(req.conversation_id)
     SESSIONS[conv_id]["messages"].append({"role": "user", "content": req.message})
     
-    # Execute RAG query
-    rag_result = execute_rag_query(
-        question=req.message,
-        conv_id=conv_id,
-        n_results=req.n_results or 10,
-        filter_by=req.filter_by
-    )
+    # Start carbon tracking
+    start_time = time.time()
+    tracker = None
+    if carbon_tracker.enabled:
+        from codecarbon import EmissionsTracker
+        tracker = EmissionsTracker(
+            project_name="DeepQuery_RAG_API",
+            output_dir=str(Config.CARBON_DIR),
+            save_to_file=False,
+            log_level="error"
+        )
+        tracker.start()
     
-    # If out of context, return immediately
-    if rag_result["is_out_of_context"]:
-        answer_text = rag_result["answer"]
+    try:
+        # Execute RAG query
+        rag_result = execute_rag_query(
+            question=req.message,
+            conv_id=conv_id,
+            n_results=req.n_results or 10,
+            filter_by=req.filter_by
+        )
         
-        # Update conversation_manager
+        if rag_result["is_out_of_context"]:
+            answer_text = rag_result["answer"]
+            
+            conversation_manager.add_exchange(
+                session_id=conv_id,
+                question=req.message,
+                answer=answer_text
+            )
+            
+            if history_store:
+                history_store.append(
+                    session_id=conv_id,
+                    item={
+                        "question": req.message,
+                        "answer": answer_text,
+                        "is_out_of_context": True,
+                        "reason": rag_result.get("reason")
+                    }
+                )
+            
+            SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
+            
+            return ChatResponse(
+                answer=answer_text,
+                sources=[],
+                conversation_id=conv_id,
+                is_out_of_context=True,
+                relevance_score=rag_result["relevance_score"],
+                reason=rag_result["reason"]
+            )
+        
+        response = ollama.chat(
+            model=Config.LLM_MODEL,
+            messages=[
+                {"role": "system", "content": rag_result["system_prompt"]},
+                {"role": "user", "content": rag_result["user_prompt"]}
+            ],
+            options={
+                "temperature": 0,      # ← Déterministe, pas de créativité
+                "top_p": 0.9,
+                "top_k": 40,
+            }
+        )
+        
+        answer_text = response['message']['content'].strip()
+        answer_text = clean_response(answer_text)
+        
         conversation_manager.add_exchange(
             session_id=conv_id,
             question=req.message,
             answer=answer_text
         )
         
-        # Persist to history file (if enabled)
         if history_store:
             history_store.append(
                 session_id=conv_id,
                 item={
                     "question": req.message,
                     "answer": answer_text,
-                    "is_out_of_context": True,
-                    "reason": rag_result.get("reason")
+                    "relevance_score": rag_result.get("relevance_score"),
+                    "is_out_of_context": False,
+                    "sources": [s["file"] for s in rag_result.get("sources", [])]
                 }
             )
         
-        # Keep SESSIONS in sync
         SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
+        SESSIONS[conv_id]["updated"] = time.time()
+        
+        ui_sources = [
+            Source(title=s["file"], relevance=s["relevance"])
+            for s in rag_result["sources"]
+        ]
         
         return ChatResponse(
             answer=answer_text,
-            sources=[],
+            sources=ui_sources,
             conversation_id=conv_id,
-            is_out_of_context=True,
-            relevance_score=rag_result["relevance_score"],
-            reason=rag_result["reason"]
+            is_out_of_context=False,
+            relevance_score=rag_result["relevance_score"]
         )
     
-    # Generate answer
-    response = ollama.chat(
-        model=Config.LLM_MODEL,
-        messages=[
-            {"role": "system", "content": rag_result["system_prompt"]},
-            {"role": "user", "content": rag_result["user_prompt"]}
-        ],
-        options={
-        "temperature": 0,      # ← Déterministe, pas de créativité
-        "top_p": 0.9,
-        "top_k": 40,
-    }
-    )
-    
-    answer_text = response['message']['content'].strip()
-    answer_text = clean_response(answer_text)
-    
-    # Update conversation_manager
-    conversation_manager.add_exchange(
-        session_id=conv_id,
-        question=req.message,
-        answer=answer_text
-    )
-    
-    # Persist to history file (if enabled)
-    if history_store:
-        history_store.append(
-            session_id=conv_id,
-            item={
-                "question": req.message,
-                "answer": answer_text,
-                "relevance_score": rag_result.get("relevance_score"),
-                "is_out_of_context": rag_result.get("is_out_of_context", False),
-                "sources": [s["file"] for s in rag_result.get("sources", [])]
-            }
-        )
-    
-    # Keep SESSIONS in sync for backward compatibility
-    SESSIONS[conv_id]["messages"].append({"role": "assistant", "content": answer_text})
-    SESSIONS[conv_id]["updated"] = time.time()
-    
-    # Format sources
-    ui_sources = [
-        Source(
-            title=s["file"],
-            relevance=s["relevance"]
-        )
-        for s in rag_result["sources"]
-    ]
-    
-    return ChatResponse(
-        answer=answer_text,
-        sources=ui_sources,
-        conversation_id=conv_id,
-        is_out_of_context=False,
-        relevance_score=rag_result["relevance_score"]
-    )
+    finally:
+        # Stop carbon tracking and log
+        if tracker:
+            emissions = tracker.stop()
+            duration = time.time() - start_time
+            carbon_tracker._log_emission(
+                endpoint="/chat",
+                conv_id=conv_id,
+                duration=duration,
+                emissions_kg=emissions if emissions else 0.0,
+                energy_kwh=tracker._total_energy.kWh if hasattr(tracker, '_total_energy') else 0.0,
+                metadata={
+                    "model": Config.LLM_MODEL,
+                    "question_length": len(req.message),
+                    "answer_length": len(answer_text) if 'answer_text' in locals() else 0
+                }
+            )
 
 @app.post("/chat/stream")
 def chat_stream(req: ChatRequest):
-    """Streaming chat endpoint"""
+    """Streaming chat endpoint with carbon tracking"""
     conv_id = get_session(req.conversation_id)
     SESSIONS[conv_id]["messages"].append({"role": "user", "content": req.message})
     
@@ -361,105 +495,124 @@ def chat_stream(req: ChatRequest):
     )
     
     def token_generator():
-        # If out of context, stream refusal message
-        if rag_result["is_out_of_context"]:
-            answer = rag_result["answer"]
-            words = answer.split()
-            for word in words:
-                yield word + " "
-                time.sleep(0.02)
-            yield "\n<<END_OF_ANSWER>>\n"
-            
-            # Update conversation_manager
-            conversation_manager.add_exchange(
-                session_id=conv_id,
-                question=req.message,
-                answer=answer
+        # Start carbon tracking
+        start_time = time.time()
+        tracker = None
+        if carbon_tracker.enabled:
+            from codecarbon import EmissionsTracker
+            tracker = EmissionsTracker(
+                project_name="DeepQuery_RAG_API",
+                output_dir=str(Config.CARBON_DIR),
+                save_to_file=False,
+                log_level="error"
             )
-            
-            # Persist to history file (if enabled)
-            if history_store:
-                history_store.append(
-                    session_id=conv_id,
-                    item={
-                        "question": req.message,
-                        "answer": answer,
-                        "is_out_of_context": True,
-                        "reason": rag_result.get("reason")
-                    }
-                )
-            
-            # Keep SESSIONS in sync
-            session_ref = SESSIONS.get(conv_id)
-            if session_ref is not None:
-                session_ref["messages"].append({
-                    "role": "assistant",
-                    "content": answer
-                })
-                session_ref["updated"] = time.time()
-            return
-        
-        # Otherwise, stream normal answer
-        full_text = []
-        session_ref = SESSIONS.get(conv_id)
+            tracker.start()
         
         try:
-            for chunk in ollama.chat(
-                model=Config.LLM_MODEL,
-                messages=[
-                    {"role": "system", "content": rag_result["system_prompt"]},
-                    {"role": "user", "content": rag_result["user_prompt"]}
-                ],
-                stream=True , 
-                options={
-                    "temperature": 0,      
-                    "top_p": 0.9,
-                    "top_k": 40,
-                }
-            ):
-                if 'message' in chunk and 'content' in chunk['message']:
-                    piece = chunk['message']['content']
-                    if piece:
-                        full_text.append(piece)
-                        yield piece
-            
-            yield "\n<<END_OF_ANSWER>>\n"
-        
-        except Exception as e:
-            yield f"\n[Erreur]: {e}\n<<END_OF_ANSWER>>\n"
-        
-        finally:
-            text = "".join(full_text).strip()
-            if session_ref is not None and text:
-                # Clean the response
-                text = clean_response(text)
+            if rag_result["is_out_of_context"]:
+                answer = rag_result["answer"]
+                words = answer.split()
+                for word in words:
+                    yield word + " "
+                    time.sleep(0.02)
+                yield "\n<<END_OF_ANSWER>>\n"
                 
-                # Update conversation_manager
                 conversation_manager.add_exchange(
                     session_id=conv_id,
                     question=req.message,
-                    answer=text
+                    answer=answer
                 )
                 
-                # Persist to history file (if enabled)
                 if history_store:
                     history_store.append(
                         session_id=conv_id,
                         item={
                             "question": req.message,
-                            "answer": text,
-                            "relevance_score": rag_result.get("relevance_score"),
-                            "is_out_of_context": rag_result.get("is_out_of_context", False),
-                            "sources": [s["file"] for s in rag_result.get("sources", [])]
+                            "answer": answer,
+                            "is_out_of_context": True,
+                            "reason": rag_result.get("reason")
                         }
                     )
                 
-                # Keep SESSIONS in sync
-                session_ref["messages"].append({
-                    "role": "assistant",
-                    "content": text
-                })
-                session_ref["updated"] = time.time()
+                session_ref = SESSIONS.get(conv_id)
+                if session_ref is not None:
+                    session_ref["messages"].append({"role": "assistant", "content": answer})
+                    session_ref["updated"] = time.time()
+                return
+            
+            # Stream normal answer
+            full_text = []
+            session_ref = SESSIONS.get(conv_id)
+            
+            try:
+                for chunk in ollama.chat(
+                    model=Config.LLM_MODEL,
+                    messages=[
+                        {"role": "system", "content": rag_result["system_prompt"]},
+                        {"role": "user", "content": rag_result["user_prompt"]}
+                    ],
+                    stream=True,
+                    options={
+                        "temperature": 0,      
+                        "top_p": 0.9,
+                        "top_k": 40,
+                    }
+                ):
+                    if 'message' in chunk and 'content' in chunk['message']:
+                        piece = chunk['message']['content']
+                        if piece:
+                            full_text.append(piece)
+                            yield piece
+                
+                yield "\n<<END_OF_ANSWER>>\n"
+            
+            except Exception as e:
+                yield f"\n[Erreur]: {e}\n<<END_OF_ANSWER>>\n"
+            
+            finally:
+                text = "".join(full_text).strip()
+                if session_ref is not None and text:
+                    text = clean_response(text)
+                    
+                    conversation_manager.add_exchange(
+                        session_id=conv_id,
+                        question=req.message,
+                        answer=text
+                    )
+                    
+                    if history_store:
+                        history_store.append(
+                            session_id=conv_id,
+                            item={
+                                "question": req.message,
+                                "answer": text,
+                                "relevance_score": rag_result.get("relevance_score"),
+                                "is_out_of_context": False,
+                                "sources": [s["file"] for s in rag_result.get("sources", [])]
+                            }
+                        )
+                    
+                    session_ref["messages"].append({"role": "assistant", "content": text})
+                    session_ref["updated"] = time.time()
+        
+        finally:
+            # Stop carbon tracking and log
+            if tracker:
+                emissions = tracker.stop()
+                duration = time.time() - start_time
+                answer_len = len("".join(full_text)) if 'full_text' in locals() else 0
+                carbon_tracker._log_emission(
+                    endpoint="/chat/stream",
+                    conv_id=conv_id,
+                    duration=duration,
+                    emissions_kg=emissions if emissions else 0.0,
+                    energy_kwh=tracker._total_energy.kWh if hasattr(tracker, '_total_energy') else 0.0,
+                    metadata={
+                        "model": Config.LLM_MODEL,
+                        "question_length": len(req.message),
+                        "answer_length": answer_len
+                    }
+                )
     
     return StreamingResponse(token_generator(), media_type="text/plain")
 
@@ -490,30 +643,9 @@ def get_conversation(conv_id: str):
         "updated": sess["updated"]
     }
 
-@app.post("/test-relevance", response_model=RelevanceTestResponse)
-def test_relevance(req: RelevanceTestRequest):
-    """Test question relevance"""
-    result = relevance_checker.check_relevance(req.question, n_results=5)
-    
-    return RelevanceTestResponse(
-        is_relevant=result['is_relevant'],
-        top_score=result['top_score'],
-        relevant_count=result['relevant_count'],
-        reason=result['reason']
-    )
-
-@app.get("/test-relevance")
-def test_relevance_get(question: str):
-    """Test question relevance (GET)"""
-    result = relevance_checker.check_relevance(question, n_results=5)
-    
-    return {
-        "is_relevant": result['is_relevant'],
-        "top_score": result['top_score'],
-        "relevant_count": result['relevant_count'],
-        "reason": result['reason']
-    }
-
 if __name__ == "__main__":
     import uvicorn
+    print(f"\nCarbon tracking: {'ENABLED' if carbon_tracker.enabled else '❌ DISABLED'}")
+    if carbon_tracker.enabled:
+        print(f"Emissions file: {carbon_tracker.emissions_file}")
     uvicorn.run(app, host="0.0.0.0", port=8000)
