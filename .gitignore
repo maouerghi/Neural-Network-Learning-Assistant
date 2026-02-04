@@ -1,0 +1,20 @@
+# GitHub workflows
+.github/*
+
+# Python cache
+api/__pycache__/*
+**/__pycache__/
+
+# Data directories
+data/cache/*
+data/carbon/*
+data/chroma_db/*
+data/chunks/*
+data/history/*
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
